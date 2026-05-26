@@ -808,7 +808,7 @@ body::before {
             const item = historical[i];
             tableHtml += `<tr><td style="color: rgba(255,255,255,0.7);">${item.date}</td><td>$${item.open.toLocaleString()}</td><td style="color: #00ff88;">$${item.high.toLocaleString()}</td><td style="color: #ff4444;">$${item.low.toLocaleString()}</td><td>$${item.close.toLocaleString()}</td><td>${(item.volume / 1000000).toFixed(2)}M</td></tr>`;
         }
-        tableHtml += `</tbody>这些人`;
+        tableHtml += `</tbody></table>`;
         document.getElementById('stats-table').innerHTML = tableHtml;
     }
 

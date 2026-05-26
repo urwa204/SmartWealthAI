@@ -3,10 +3,508 @@
 {% block title %}My Profile - AI Investment Portal{% endblock %}
 
 {% block content %}
+<style>
+    /* ==================== PROFILE PAGE PREMIUM STYLES ==================== */
+    .profile-container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    /* Profile Header */
+    .profile-header {
+        margin-bottom: 30px;
+    }
+    
+    .profile-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        background: linear-gradient(135deg, #fff, #00d4ff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    
+    /* Stats Grid - 3 Cards in a Row */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    /* Individual Stat Card with Colorful Border Effect on Hover */
+    .stat-card {
+        background: rgba(5, 8, 20, 0.7);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 25px 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        cursor: pointer;
+        border: 1px solid rgba(0, 212, 255, 0.1);
+    }
+    
+    /* Colorful Animated Border Effect on Hover */
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, #00d4ff, #ffd700, #f7931a, #627eea, #00ff88, #00d4ff);
+        background-size: 400% 400%;
+        border-radius: 18px;
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .stat-card:hover::before {
+        opacity: 1;
+        animation: borderGlow 2s ease infinite;
+    }
+    
+    @keyframes borderGlow {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Inner Card Background */
+    .stat-card {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .stat-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(5, 8, 20, 0.95);
+        border-radius: 14px;
+        z-index: -1;
+    }
+    
+    /* Hover Effect */
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    /* Individual Stat Icon Colors */
+    .stat-card:nth-child(1) .stat-icon { 
+        color: #00ff88; 
+        text-shadow: 0 0 10px rgba(0,255,136,0.5);
+    }
+    .stat-card:nth-child(2) .stat-icon { 
+        color: #00d4ff; 
+        text-shadow: 0 0 10px rgba(0,212,255,0.5);
+    }
+    .stat-card:nth-child(3) .stat-icon { 
+        color: #ffd700; 
+        text-shadow: 0 0 10px rgba(255,215,0,0.5);
+    }
+    
+    .stat-icon {
+        font-size: 40px;
+        margin-bottom: 12px;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover .stat-icon {
+        transform: scale(1.1);
+    }
+    
+    .stat-label {
+        font-size: 12px;
+        color: rgba(255,255,255,0.5);
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+    }
+    
+    .stat-value {
+        font-size: 32px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #fff, #00d4ff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    
+    /* Profile Info Card */
+    .profile-info-card {
+        background: rgba(5, 8, 20, 0.7);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 30px;
+        margin-bottom: 30px;
+        transition: all 0.3s ease;
+        position: relative;
+        border: 1px solid rgba(0, 212, 255, 0.1);
+    }
+    
+    .profile-info-card::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, #00d4ff, #ffd700, #f7931a, #627eea, #00ff88, #00d4ff);
+        background-size: 400% 400%;
+        border-radius: 18px;
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .profile-info-card:hover::before {
+        opacity: 0.5;
+        animation: borderGlow 2s ease infinite;
+    }
+    
+    .profile-info-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(5, 8, 20, 0.95);
+        border-radius: 14px;
+        z-index: -1;
+    }
+    
+    /* Profile Picture */
+    .profile-pic-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .profile-pic {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #00d4ff;
+        box-shadow: 0 0 20px rgba(0,212,255,0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .profile-pic:hover {
+        transform: scale(1.02);
+        box-shadow: 0 0 30px rgba(0,212,255,0.5);
+    }
+    
+    .upload-btn {
+        display: inline-block;
+        background: linear-gradient(135deg, #00d4ff, #0099ff);
+        color: white;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 11px;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: all 0.3s ease;
+    }
+    
+    .upload-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,212,255,0.3);
+    }
+    
+    /* User Name Section */
+    .user-name {
+        font-size: 24px;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 5px;
+        background: linear-gradient(135deg, #fff, #00d4ff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    
+    .user-email {
+        text-align: center;
+        color: rgba(255,255,255,0.6);
+        margin-bottom: 10px;
+    }
+    
+    .badge-container {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    
+    .premium-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #ffd70020, #ff8c0020);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        color: #ffd700;
+        border: 1px solid rgba(255,215,0,0.3);
+    }
+    
+    .standard-badge {
+        display: inline-block;
+        background: rgba(255,255,255,0.05);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        color: rgba(255,255,255,0.6);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .member-since {
+        display: inline-block;
+        background: rgba(255,255,255,0.05);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        color: rgba(255,255,255,0.5);
+        margin-left: 8px;
+    }
+    
+    /* Two Column Layout for Forms */
+    .two-columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    /* Form Card */
+    .form-card {
+        background: rgba(5, 8, 20, 0.7);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 25px;
+        transition: all 0.3s ease;
+        position: relative;
+        border: 1px solid rgba(0, 212, 255, 0.1);
+    }
+    
+    .form-card::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, #00d4ff, #ffd700, #f7931a, #627eea, #00ff88, #00d4ff);
+        background-size: 400% 400%;
+        border-radius: 18px;
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .form-card:hover::before {
+        opacity: 0.5;
+        animation: borderGlow 2s ease infinite;
+    }
+    
+    .form-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(5, 8, 20, 0.95);
+        border-radius: 14px;
+        z-index: -1;
+    }
+    
+    .form-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #00d4ff;
+    }
+    
+    /* Input Groups */
+    .input-group {
+        position: relative;
+        margin-bottom: 20px;
+    }
+    
+    .input-group i:first-child {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #00d4ff;
+        z-index: 1;
+    }
+    
+    .input-group input {
+        width: 100%;
+        padding: 12px 15px 12px 45px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        color: white;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+    
+    .input-group input:focus {
+        outline: none;
+        border-color: #00d4ff;
+        background: rgba(0,212,255,0.05);
+        box-shadow: 0 0 10px rgba(0,212,255,0.2);
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #00d4ff, #0099ff);
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0,212,255,0.3);
+    }
+    
+    /* Account Info Card */
+    .info-card {
+        background: rgba(5, 8, 20, 0.7);
+        backdrop-filter: blur(10px);
+        border-radius: 16px;
+        padding: 25px;
+        position: relative;
+        border: 1px solid rgba(0, 212, 255, 0.1);
+    }
+    
+    .info-card::before {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, #00d4ff, #ffd700, #f7931a, #627eea, #00ff88, #00d4ff);
+        background-size: 400% 400%;
+        border-radius: 18px;
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .info-card:hover::before {
+        opacity: 0.5;
+        animation: borderGlow 2s ease infinite;
+    }
+    
+    .info-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(5, 8, 20, 0.95);
+        border-radius: 14px;
+        z-index: -1;
+    }
+    
+    .info-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #00d4ff;
+    }
+    
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    
+    .info-row:last-child {
+        border-bottom: none;
+    }
+    
+    .info-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: rgba(255,255,255,0.6);
+        font-size: 13px;
+    }
+    
+    .info-value {
+        font-weight: 500;
+        color: white;
+    }
+    
+    .status-active {
+        color: #00ff88;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .two-columns {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    /* Fade In Animation */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .fade-in {
+        animation: fadeInUp 0.5s ease forwards;
+    }
+</style>
+
 <nav class="navbar">
     <div class="nav-brand">
         <i class="fas fa-chart-line"></i>
-        <span>AI Invest<span class="highlight">Pro</span></span>
+        <span>SmartWealth<span class="highlight">AI</span></span>
     </div>
     <div class="nav-links">
         <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
@@ -23,126 +521,142 @@
 </nav>
 
 <main class="dashboard-main">
-    <div class="dashboard-header">
-        <h1><i class="fas fa-user-circle"></i> My Profile</h1>
-        <p>Manage your account settings and preferences</p>
-    </div>
+    <div class="profile-container">
+        <div class="profile-header fade-in">
+            <h1><i class="fas fa-user-astronaut"></i> My Profile</h1>
+            <p>Manage your account settings and investment preferences</p>
+        </div>
 
-    <!-- Profile Card and Statistics -->
-    <div class="stats-grid">
-        <!-- Profile Picture Card -->
-        <div class="stat-card glass-card" style="text-align: center;">
+        <!-- Profile Info Card -->
+        <div class="profile-info-card fade-in" style="animation-delay: 0.05s;">
             <div class="profile-pic-container">
                 {% set profile_pic_path = url_for('static', filename='profile_pics/' + user.profile_picture) %}
                 <img src="{{ profile_pic_path }}" 
                      alt="Profile Picture" 
                      class="profile-pic"
-                     onerror="this.src='https://ui-avatars.com/api/?background=00d4ff&color=fff&size=120&name={{ user.username }}'">
-                <form method="POST" action="{{ url_for('upload_profile_pic') }}" enctype="multipart/form-data" class="upload-form">
+                     onerror="this.src='https://ui-avatars.com/api/?background=00d4ff&color=fff&size=100&name={{ user.username }}'">
+                <form method="POST" action="{{ url_for('upload_profile_pic') }}" enctype="multipart/form-data">
                     <label for="profile_pic" class="upload-btn">
                         <i class="fas fa-camera"></i> Change Photo
                     </label>
                     <input type="file" id="profile_pic" name="profile_pic" accept="image/*" style="display: none;" onchange="this.form.submit()">
                 </form>
             </div>
-            <h2 style="margin-top: 15px;">{{ user.username }}</h2>
-            <p style="color: rgba(255,255,255,0.7);"><i class="fas fa-envelope"></i> {{ user.email }}</p>
-            <p style="font-size: 12px; color: rgba(255,255,255,0.5);">
-                <i class="fas fa-calendar-alt"></i> Member since: {{ user.created_at.strftime('%B %Y') }}
-            </p>
+            <div class="user-name">{{ user.username }}</div>
+            <div class="user-email"><i class="fas fa-envelope"></i> {{ user.email }}</div>
+            
+            <!-- Badge Container - Will be updated by JavaScript -->
+            <div class="badge-container">
+                <span class="member-since"><i class="fas fa-calendar-alt"></i> Member since {{ user.created_at.strftime('%B %Y') }}</span>
+            </div>
         </div>
 
-        <!-- Statistics Cards -->
-        <div class="stat-card glass-card" id="total-investment-card">
-            <div class="stat-icon"><i class="fas fa-coins"></i></div>
-            <div class="stat-info">
-                <h3>Total Investment</h3>
+        <!-- Stats Grid - 3 Cards with Colorful Border Effect on Hover -->
+        <div class="stats-grid fade-in" style="animation-delay: 0.1s;">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-label">TOTAL INVESTMENT</div>
                 <div class="stat-value" id="profile-total-investment">$0</div>
-                <div class="stat-change">Portfolio Value</div>
             </div>
-        </div>
-
-        <div class="stat-card glass-card">
-            <div class="stat-icon"><i class="fas fa-robot"></i></div>
-            <div class="stat-info">
-                <h3>AI Suggestions</h3>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-brain"></i></div>
+                <div class="stat-label">AI SUGGESTIONS</div>
                 <div class="stat-value" id="ai-suggestions-count">0</div>
-                <div class="stat-change">Received</div>
             </div>
-        </div>
-
-        <div class="stat-card glass-card">
-            <div class="stat-icon"><i class="fas fa-bell"></i></div>
-            <div class="stat-info">
-                <h3>Alerts Triggered</h3>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-bell"></i></div>
+                <div class="stat-label">ALERTS TRIGGERED</div>
                 <div class="stat-value" id="alerts-count">0</div>
-                <div class="stat-change">Notifications</div>
             </div>
         </div>
-    </div>
 
-    <!-- Edit Profile Form -->
-    <div class="glass-card" style="padding: 30px; margin-bottom: 30px;">
-        <h2><i class="fas fa-edit"></i> Edit Profile</h2>
-        
-        <form method="POST" action="{{ url_for('update_profile') }}" style="margin-top: 20px;">
-            <div class="input-group">
-                <i class="fas fa-user"></i>
-                <input type="text" name="username" value="{{ user.username }}" placeholder="Username" required>
+        <!-- Two Columns Layout for Forms -->
+        <div class="two-columns fade-in" style="animation-delay: 0.15s;">
+            
+            <!-- Edit Profile Form -->
+            <div class="form-card">
+                <div class="form-title">
+                    <i class="fas fa-user-edit"></i>
+                    <span>Edit Profile</span>
+                </div>
+                <form method="POST" action="{{ url_for('update_profile') }}">
+                    <div class="input-group">
+                        <i class="fas fa-user"></i>
+                        <input type="text" name="username" value="{{ user.username }}" placeholder="Username" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" name="email" value="{{ user.email }}" placeholder="Email Address" required>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </form>
             </div>
             
-            <div class="input-group">
-                <i class="fas fa-envelope"></i>
-                <input type="email" name="email" value="{{ user.email }}" placeholder="Email Address" required>
+            <!-- Change Password Form -->
+            <div class="form-card">
+                <div class="form-title">
+                    <i class="fas fa-lock"></i>
+                    <span>Change Password</span>
+                </div>
+                <form method="POST" action="{{ url_for('update_password') }}">
+                    <div class="input-group">
+                        <i class="fas fa-key"></i>
+                        <input type="password" name="current_password" placeholder="Current Password" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="new_password" placeholder="New Password" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-check-circle"></i>
+                        <input type="password" name="confirm_password" placeholder="Confirm New Password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-key"></i> Update Password
+                    </button>
+                </form>
             </div>
-            
-            <button type="submit" class="btn-primary">
-                <i class="fas fa-save"></i> Save Changes
-            </button>
-        </form>
-    </div>
+        </div>
 
-    <!-- Change Password Form -->
-    <div class="glass-card" style="padding: 30px; margin-bottom: 30px;">
-        <h2><i class="fas fa-lock"></i> Change Password</h2>
-        
-        <form method="POST" action="{{ url_for('update_password') }}" style="margin-top: 20px;">
-            <div class="input-group">
-                <i class="fas fa-key"></i>
-                <input type="password" name="current_password" placeholder="Current Password" required>
+        <!-- Account Information Card -->
+        <div class="info-card fade-in" style="animation-delay: 0.2s;">
+            <div class="info-title">
+                <i class="fas fa-info-circle"></i>
+                <span>Account Information</span>
             </div>
-            
-            <div class="input-group">
-                <i class="fas fa-lock"></i>
-                <input type="password" name="new_password" placeholder="New Password" required>
+            <div class="info-row">
+                <div class="info-label">
+                    <i class="fas fa-id-card"></i>
+                    <span>User ID</span>
+                </div>
+                <div class="info-value">#{{ user.id }}</div>
             </div>
-            
-            <div class="input-group">
-                <i class="fas fa-check-circle"></i>
-                <input type="password" name="confirm_password" placeholder="Confirm New Password" required>
+            <div class="info-row">
+                <div class="info-label">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Account Created</span>
+                </div>
+                <div class="info-value">{{ user.created_at.strftime('%B %d, %Y at %I:%M %p') }}</div>
             </div>
-            
-            <button type="submit" class="btn-primary">
-                <i class="fas fa-key"></i> Update Password
-            </button>
-        </form>
-    </div>
-
-    <!-- Account Information -->
-    <div class="glass-card" style="padding: 30px;">
-        <h2><i class="fas fa-info-circle"></i> Account Information</h2>
-        <div style="margin-top: 20px;">
-            <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
-                <span><i class="fas fa-id-badge"></i> User ID:</span>
-                <span style="color: #00d4ff;">#{{ user.id }}</span>
+            <div class="info-row">
+                <div class="info-label">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Account Status</span>
+                </div>
+                <div class="info-value status-active">
+                    <i class="fas fa-circle" style="font-size: 8px;"></i> Active
+                </div>
             </div>
-            <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
-                <span><i class="fas fa-calendar-check"></i> Account Created:</span>
-                <span>{{ user.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; padding: 12px 0;">
-                <span><i class="fas fa-shield-alt"></i> Account Status:</span>
-                <span style="color: #00ff88;"><i class="fas fa-check-circle"></i> Active</span>
+            <div class="info-row">
+                <div class="info-label">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Monitoring</span>
+                </div>
+                <div class="info-value status-active">
+                    <i class="fas fa-check-circle"></i> Active
+                </div>
             </div>
         </div>
     </div>
@@ -154,14 +668,49 @@
             const response = await fetch('/get-stats');
             const stats = await response.json();
             
-            document.getElementById('profile-total-investment').innerHTML = `$${stats.total_investment.toLocaleString()}`;
-            document.getElementById('ai-suggestions-count').innerHTML = stats.ai_suggestions;
-            document.getElementById('alerts-count').innerHTML = stats.alerts;
+            const totalInvestmentElement = document.getElementById('profile-total-investment');
+            if (totalInvestmentElement) {
+                totalInvestmentElement.innerHTML = `$${stats.total_investment.toLocaleString()}`;
+            }
+            
+            const aiCountElement = document.getElementById('ai-suggestions-count');
+            if (aiCountElement) {
+                aiCountElement.innerHTML = stats.ai_suggestions;
+            }
+            
+            const alertsCountElement = document.getElementById('alerts-count');
+            if (alertsCountElement) {
+                alertsCountElement.innerHTML = stats.alerts;
+            }
+            
+            // UPDATE PREMIUM BADGE BASED ON TOTAL INVESTMENT
+            updatePremiumBadge(stats.total_investment);
+            
         } catch (error) {
             console.error('Error loading stats:', error);
         }
     }
     
+    function updatePremiumBadge(totalInvestment) {
+        const badgeContainer = document.querySelector('.badge-container');
+        const memberSpan = badgeContainer?.querySelector('.member-since');
+        
+        if (!badgeContainer || !memberSpan) return;
+        
+        if (totalInvestment > 7000) {
+            badgeContainer.innerHTML = `
+                <span class="premium-badge"><i class="fas fa-star"></i> Premium Member</span>
+                ${memberSpan.outerHTML}
+            `;
+        } else {
+            badgeContainer.innerHTML = `
+                <span class="standard-badge"><i class="fas fa-user"></i> Standard Member</span>
+                ${memberSpan.outerHTML}
+            `;
+        }
+    }
+    
+    // Profile picture preview
     document.getElementById('profile_pic')?.addEventListener('change', function(e) {
         const file = e.target.files[0];
         if (file) {
@@ -176,41 +725,27 @@
         }
     });
     
+    // AUTO HIDE FLASH MESSAGES AFTER 3 SECONDS
+    function autoHideFlashMessages() {
+        const flashMessages = document.querySelectorAll('.flash-message');
+        if (flashMessages.length > 0) {
+            setTimeout(function() {
+                flashMessages.forEach(function(msg) {
+                    msg.style.transition = 'opacity 0.3s ease';
+                    msg.style.opacity = '0';
+                    setTimeout(function() {
+                        if (msg && msg.parentNode) {
+                            msg.remove();
+                        }
+                    }, 300);
+                });
+            }, 3000);
+        }
+    }
+    
     document.addEventListener('DOMContentLoaded', function() {
         loadUserStats();
+        autoHideFlashMessages();
     });
 </script>
-
-<style>
-    .profile-pic-container {
-        position: relative;
-        display: inline-block;
-    }
-    
-    .profile-pic {
-        width: 120px;
-        height: 120px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 3px solid #00d4ff;
-        box-shadow: 0 5px 15px rgba(0,212,255,0.3);
-    }
-    
-    .upload-btn {
-        display: inline-block;
-        background: linear-gradient(135deg, #00d4ff, #0099ff);
-        color: white;
-        padding: 6px 12px;
-        border-radius: 20px;
-        font-size: 12px;
-        cursor: pointer;
-        margin-top: 10px;
-        transition: all 0.3s ease;
-    }
-    
-    .upload-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(0,212,255,0.3);
-    }
-</style>
 {% endblock %}

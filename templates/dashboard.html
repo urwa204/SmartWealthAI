@@ -394,35 +394,19 @@
     color: rgba(255,255,255,0.6);
 }
 
-/* Flash Messages */
+/* ==================== COLORFUL NOTIFICATION STYLES ==================== */
+
 .flash-message {
     position: fixed;
-    top: 20px;
+    top: 80px;
     right: 20px;
-    padding: 12px 20px;
-    border-radius: 8px;
-    color: white;
-    z-index: 1000;
-    animation: slideIn 0.3s ease;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    z-index: 10000;
+    min-width: 320px;
+    max-width: 420px;
+    animation: slideInRight 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
 }
 
-.flash-success {
-    background: linear-gradient(135deg, #00ff88, #00cc66);
-    color: #000;
-}
-
-.flash-info {
-    background: linear-gradient(135deg, #00d4ff, #0099ff);
-    color: #000;
-}
-
-.flash-danger {
-    background: linear-gradient(135deg, #ff4444, #cc0000);
-    color: white;
-}
-
-@keyframes slideIn {
+@keyframes slideInRight {
     from {
         transform: translateX(100%);
         opacity: 0;
@@ -431,6 +415,189 @@
         transform: translateX(0);
         opacity: 1;
     }
+}
+
+@keyframes slideOut {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+/* Notification Card */
+.notification-card {
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    gap: 15px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+}
+
+/* Success Card (Green - ENABLED) */
+.success-card {
+    background: linear-gradient(135deg, #0a1a1a 0%, #0a2a1a 100%);
+    border-left: 4px solid #00ff88;
+}
+
+.success-card .notification-icon {
+    background: linear-gradient(135deg, #00ff88, #00cc66);
+}
+
+/* Info Card (Blue - DISABLED) */
+.info-card {
+    background: linear-gradient(135deg, #0a1525 0%, #0a1a3a 100%);
+    border-left: 4px solid #00d4ff;
+}
+
+.info-card .notification-icon {
+    background: linear-gradient(135deg, #00d4ff, #0099cc);
+}
+
+/* Alert Card (Orange - AI ALERT) */
+.alert-card {
+    background: linear-gradient(135deg, #1a0a1a 0%, #2a0a2a 100%);
+    border-left: 4px solid #ffaa00;
+}
+
+.alert-card .notification-icon {
+    background: linear-gradient(135deg, #ffaa00, #ff6600);
+}
+
+/* Notification Icon */
+.notification-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.notification-icon .fa-bell {
+    animation: bellRing 2s ease-in-out infinite;
+    transform-origin: top;
+}
+
+@keyframes bellRing {
+    0%, 100% { transform: rotate(0deg); }
+    10%, 30%, 50%, 70%, 90% { transform: rotate(10deg); }
+    20%, 40%, 60%, 80% { transform: rotate(-10deg); }
+}
+
+.check-icon {
+    position: absolute;
+    bottom: -5px;
+    right: -5px;
+    background: #00ff88;
+    border-radius: 50%;
+    font-size: 12px;
+    padding: 2px;
+    color: #000;
+}
+
+/* Notification Content */
+.notification-content {
+    flex: 1;
+}
+
+.notification-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    letter-spacing: 0.5px;
+}
+
+.success-card .notification-title {
+    color: #00ff88;
+    text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+}
+
+.info-card .notification-title {
+    color: #00d4ff;
+    text-shadow: 0 0 5px rgba(0, 212, 255, 0.5);
+}
+
+.alert-card .notification-title {
+    color: #ffaa00;
+    text-shadow: 0 0 5px rgba(255, 170, 0, 0.5);
+}
+
+.notification-message {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.notification-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.success-card .notification-badge {
+    background: rgba(0, 255, 136, 0.2);
+    color: #00ff88;
+}
+
+.info-card .notification-badge {
+    background: rgba(0, 212, 255, 0.2);
+    color: #00d4ff;
+}
+
+.alert-card .notification-badge {
+    background: rgba(255, 170, 0, 0.2);
+    color: #ffaa00;
+}
+
+/* Progress Bar */
+.notification-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.notification-progress::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #00d4ff, #ffd700, #f7931a);
+    animation: shrink 5s linear forwards;
+}
+
+@keyframes shrink {
+    from {
+        width: 100%;
+    }
+    to {
+        width: 0%;
+    }
+}
+
+.success-card .notification-progress::after {
+    background: linear-gradient(90deg, #00ff88, #00cc66);
+}
+
+.info-card .notification-progress::after {
+    background: linear-gradient(90deg, #00d4ff, #0099cc);
 }
 
 .glass-card {
@@ -460,11 +627,11 @@ function updateLastUpdatedTime() {
 updateLastUpdatedTime();
 setInterval(updateLastUpdatedTime, 1000);
 
-// showNotification - Sirf popup band hoga, signals hamesha rahenge
+// COLORFUL showNotification function
 function showNotification(message, type) {
     const isEnabled = document.getElementById('enableNotifications')?.classList.contains('active');
-    if (!isEnabled) {
-        return;  // Sirf popup notifications band karo, signals pe effect nahi
+    if (!isEnabled && type !== 'danger') {
+        return;
     }
     
     const existingNotification = document.querySelector('.flash-message');
@@ -472,13 +639,62 @@ function showNotification(message, type) {
     if (notificationTimeout) clearTimeout(notificationTimeout);
     
     const notification = document.createElement('div');
-    notification.className = `flash-message flash-${type}`;
-    notification.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i> ${message}`;
+    notification.className = `flash-message`;
+    
+    // Colorful HTML based on type
+    if (type === 'success') {
+        notification.innerHTML = `
+            <div class="notification-card success-card">
+                <div class="notification-icon">
+                    <i class="fas fa-bell"></i>
+                    <i class="fas fa-check-circle check-icon"></i>
+                </div>
+                <div class="notification-content">
+                    <div class="notification-title">✨ NOTIFICATIONS ENABLED! ✨</div>
+                    <div class="notification-message">${message}</div>
+                    <div class="notification-badge">🤖 AI Monitoring Active</div>
+                </div>
+                <div class="notification-progress"></div>
+            </div>
+        `;
+    } else if (type === 'info') {
+        notification.innerHTML = `
+            <div class="notification-card info-card">
+                <div class="notification-icon">
+                    <i class="fas fa-bell-slash"></i>
+                </div>
+                <div class="notification-content">
+                    <div class="notification-title">🔕 NOTIFICATIONS DISABLED</div>
+                    <div class="notification-message">${message}</div>
+                    <div class="notification-badge">⏸️ Paused</div>
+                </div>
+                <div class="notification-progress"></div>
+            </div>
+        `;
+    } else {
+        notification.innerHTML = `
+            <div class="notification-card alert-card">
+                <div class="notification-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="notification-content">
+                    <div class="notification-title">🤖 AI ALERT</div>
+                    <div class="notification-message">${message}</div>
+                    <div class="notification-badge">⚡ Real-time</div>
+                </div>
+                <div class="notification-progress"></div>
+            </div>
+        `;
+    }
+    
     document.body.appendChild(notification);
     
     notificationTimeout = setTimeout(() => {
-        notification.remove();
-        notificationTimeout = null;
+        notification.style.animation = 'slideOut 0.3s ease forwards';
+        setTimeout(() => {
+            notification.remove();
+            notificationTimeout = null;
+        }, 300);
     }, 5000);
 }
 
@@ -500,7 +716,7 @@ if (enableBtn && disableBtn) {
             
             enableBtn.classList.add('active');
             disableBtn.classList.remove('active');
-            showNotification('✅ Notifications ENABLED - You will receive AI alerts', 'success');
+            showNotification('Notifications ENABLED - You will receive AI alerts', 'success');
         } catch (error) {
             console.error('Error updating settings:', error);
         }
@@ -519,7 +735,7 @@ if (enableBtn && disableBtn) {
             
             disableBtn.classList.add('active');
             enableBtn.classList.remove('active');
-            showNotification('🔕 Notifications DISABLED - You will not receive AI alerts', 'info');
+            showNotification('Notifications DISABLED - You will not receive AI alerts', 'info');
         } catch (error) {
             console.error('Error updating settings:', error);
         }
@@ -636,7 +852,6 @@ async function createMarketCards() {
     } catch (error) { console.error(error); }
 }
 
-// ALWAYS FETCH AI SUGGESTIONS - Notifications ON/OFF se koi fark nahi
 async function fetchAISuggestions() {
     try {
         const response = await fetch('/api/ai-suggestions');
@@ -731,11 +946,11 @@ async function retrainModel() {
 // Initialize dashboard
 if (document.querySelector('#market-data')) {
     createMarketCards();
-    fetchAISuggestions();  // Always fetch AI suggestions - hamesha dikhenge
+    fetchAISuggestions();
     updatePortfolioMetrics();
     
     setInterval(() => {
-        fetchAISuggestions();  // Always fetch - hamesha update honge
+        fetchAISuggestions();
         updatePortfolioMetrics();
     }, 30000);
 }
