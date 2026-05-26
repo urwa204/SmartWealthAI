@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Help & Support - AI Investment Portal{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-chart-line"></i>
+        <span>SmartWealth<span class="highlight">AI</span></span>
+    </div>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="{{ url_for('portfolio') }}"><i class="fas fa-briefcase"></i> Portfolio</a>
+        <a href="{{ url_for('historical') }}"><i class="fas fa-chart-line"></i> Historical</a>
+        <a href="{{ url_for('profile') }}"><i class="fas fa-user-circle"></i> Profile</a>
+        <a href="{{ url_for('help') }}" class="active"><i class="fas fa-question-circle"></i> Help</a>
+        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+    <div class="user-greeting">
+        <i class="fas fa-user-circle"></i>
+        <span>{{ username }}</span>
+    </div>
+</nav>
+
+<main class="dashboard-main">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-question-circle"></i> Help & Support</h1>
+        <p>Everything you need to know about using AI InvestPro</p>
+    </div>
+
+    <div class="glass-card" style="padding: 30px; margin-bottom: 30px;">
+        <h2><i class="fas fa-rocket"></i> Quick Start Guide</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px;">
+            <div style="text-align: center; padding: 20px; background: rgba(0,212,255,0.1); border-radius: 15px;">
+                <div style="font-size: 40px; margin-bottom: 10px;">1️⃣</div>
+                <h3>Register</h3>
+                <p style="color: rgba(255,255,255,0.7);">Create your free account with email and password</p>
+            </div>
+            <div style="text-align: center; padding: 20px; background: rgba(0,212,255,0.1); border-radius: 15px;">
+                <div style="font-size: 40px; margin-bottom: 10px;">2️⃣</div>
+                <h3>Add Investments</h3>
+                <p style="color: rgba(255,255,255,0.7);">Go to Portfolio and add your Gold/Crypto holdings</p>
+            </div>
+            <div style="text-align: center; padding: 20px; background: rgba(0,212,255,0.1); border-radius: 15px;">
+                <div style="font-size: 40px; margin-bottom: 10px;">3️⃣</div>
+                <h3>Get AI Suggestions</h3>
+                <p style="color: rgba(255,255,255,0.7);">Dashboard shows Buy/Sell/Hold recommendations</p>
+            </div>
+            <div style="text-align: center; padding: 20px; background: rgba(0,212,255,0.1); border-radius: 15px;">
+                <div style="font-size: 40px; margin-bottom: 10px;">4️⃣</div>
+                <h3>Enable Notifications</h3>
+                <p style="color: rgba(255,255,255,0.7);">Click "Enable Notifications" for real-time alerts</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card" style="padding: 30px; margin-bottom: 30px;">
+        <h2><i class="fas fa-question"></i> Frequently Asked Questions</h2>
+        
+        <div style="margin-top: 20px;">
+            <div style="margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px;">
+                <div onclick="toggleFAQ(1)" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="font-size: 16px; margin: 0;">🤖 How does the AI make predictions?</h3>
+                    <i class="fas fa-chevron-down" id="faq-icon-1"></i>
+                </div>
+                <div id="faq-answer-1" style="display: none; margin-top: 10px; color: rgba(255,255,255,0.7); padding-left: 20px;">
+                    Our AI uses machine learning algorithms combined with technical indicators like RSI, Moving Averages, and volatility analysis. It analyzes historical price patterns and market trends to generate Buy/Sell/Hold recommendations with confidence scores.
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px;">
+                <div onclick="toggleFAQ(2)" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="font-size: 16px; margin: 0;">📊 Where does the market data come from?</h3>
+                    <i class="fas fa-chevron-down" id="faq-icon-2"></i>
+                </div>
+                <div id="faq-answer-2" style="display: none; margin-top: 10px; color: rgba(255,255,255,0.7); padding-left: 20px;">
+                    We use real-time APIs: Yahoo Finance for Gold prices and CoinGecko for Cryptocurrency prices. Data updates every 30 seconds to ensure you have the latest market information.
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px;">
+                <div onclick="toggleFAQ(3)" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="font-size: 16px; margin: 0;">🔔 How do I receive alerts?</h3>
+                    <i class="fas fa-chevron-down" id="faq-icon-3"></i>
+                </div>
+                <div id="faq-answer-3" style="display: none; margin-top: 10px; color: rgba(255,255,255,0.7); padding-left: 20px;">
+                    When you first visit the dashboard, your browser will ask for notification permission. Click "Allow" to receive real-time alerts. You'll get browser popups and on-screen toasts for Buy/Sell signals.
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px;">
+                <div onclick="toggleFAQ(4)" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="font-size: 16px; margin: 0;">💰 Is my portfolio data secure?</h3>
+                    <i class="fas fa-chevron-down" id="faq-icon-4"></i>
+                </div>
+                <div id="faq-answer-4" style="display: none; margin-top: 10px; color: rgba(255,255,255,0.7); padding-left: 20px;">
+                    Yes! Your passwords are encrypted using Bcrypt hashing. Your portfolio data is stored securely in a local SQLite database and only accessible by your account.
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px;">
+                <div onclick="toggleFAQ(5)" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="font-size: 16px; margin: 0;">📈 How accurate are the AI predictions?</h3>
+                    <i class="fas fa-chevron-down" id="faq-icon-5"></i>
+                </div>
+                <div id="faq-answer-5" style="display: none; margin-top: 10px; color: rgba(255,255,255,0.7); padding-left: 20px;">
+                    Our AI model achieves 65-75% accuracy on historical data. The confidence score shown with each prediction indicates how confident the AI is about that specific recommendation.
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px;">
+                <div onclick="toggleFAQ(6)" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="font-size: 16px; margin: 0;">🔄 How often should I retrain the AI?</h3>
+                    <i class="fas fa-chevron-down" id="faq-icon-6"></i>
+                </div>
+                <div id="faq-answer-6" style="display: none; margin-top: 10px; color: rgba(255,255,255,0.7); padding-left: 20px;">
+                    You can click the "Retrain AI" button anytime on the Dashboard. The model will update using the latest market data. For best results, retrain weekly.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card" style="padding: 30px; margin-bottom: 30px;">
+        <h2><i class="fas fa-video"></i> Tutorial Guides</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 20px;">
+            <div style="padding: 20px; background: rgba(255,255,255,0.05); border-radius: 15px;">
+                <i class="fas fa-chart-line" style="font-size: 32px; color: #00d4ff;"></i>
+                <h3 style="margin: 10px 0;">Understanding the Dashboard</h3>
+                <p style="color: rgba(255,255,255,0.7); font-size: 14px;">Learn how to read market data, AI suggestions, and confidence scores.</p>
+            </div>
+            <div style="padding: 20px; background: rgba(255,255,255,0.05); border-radius: 15px;">
+                <i class="fas fa-briefcase" style="font-size: 32px; color: #00d4ff;"></i>
+                <h3 style="margin: 10px 0;">Managing Your Portfolio</h3>
+                <p style="color: rgba(255,255,255,0.7); font-size: 14px;">Add, track, and manage your Gold and Cryptocurrency investments.</p>
+            </div>
+            <div style="padding: 20px; background: rgba(255,255,255,0.05); border-radius: 15px;">
+                <i class="fas fa-chart-simple" style="font-size: 32px; color: #00d4ff;"></i>
+                <h3 style="margin: 10px 0;">Reading Historical Charts</h3>
+                <p style="color: rgba(255,255,255,0.7); font-size: 14px;">Analyze price trends and technical indicators over time.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card" style="padding: 30px;">
+        <h2><i class="fas fa-headset"></i> Need More Help?</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 30px; margin-top: 20px;">
+            <div style="flex: 1; text-align: center;">
+                <i class="fas fa-envelope" style="font-size: 40px; color: #00d4ff;"></i>
+                <h3>Email Us</h3>
+                <p style="color: rgba(255,255,255,0.7);">support@aiproinvest.com</p>
+                <p style="font-size: 12px;">Response within 24 hours</p>
+            </div>
+            <div style="flex: 1; text-align: center;">
+                <i class="fas fa-comments" style="font-size: 40px; color: #00d4ff;"></i>
+                <h3>Live Chat</h3>
+                <p style="color: rgba(255,255,255,0.7);">Available 9 AM - 6 PM</p>
+                <p style="font-size: 12px;">Monday to Friday</p>
+            </div>
+            <div style="flex: 1; text-align: center;">
+                <i class="fab fa-github" style="font-size: 40px; color: #00d4ff;"></i>
+                <h3>Documentation</h3>
+                <p style="color: rgba(255,255,255,0.7);">Full API documentation</p>
+                <p style="font-size: 12px;">Available on GitHub</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    function toggleFAQ(id) {
+        const answer = document.getElementById(`faq-answer-${id}`);
+        const icon = document.getElementById(`faq-icon-${id}`);
+        
+        if (answer.style.display === 'none' || answer.style.display === '') {
+            answer.style.display = 'block';
+            icon.classList.remove('fa-chevron-down');
+            icon.classList.add('fa-chevron-up');
+        } else {
+            answer.style.display = 'none';
+            icon.classList.remove('fa-chevron-up');
+            icon.classList.add('fa-chevron-down');
+        }
+    }
+</script>
+{% endblock %}

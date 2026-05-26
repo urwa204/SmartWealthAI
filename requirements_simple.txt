@@ -1,0 +1,10 @@
+Flask==3.0.3
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-Bcrypt==1.0.1
+Werkzeug==3.0.1
+python-dotenv==1.0.0
+requests==2.31.0
+yfinance==0.2.28
+flask-mail==0.9.1
+apscheduler==3.10.4

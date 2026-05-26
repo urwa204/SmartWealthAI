@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Alert Settings - AI Investment Portal{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-chart-line"></i>
+        <span>SmartWealth<span class="highlight">AI</span></span>
+    </div>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="{{ url_for('portfolio') }}"><i class="fas fa-briefcase"></i> Portfolio</a>
+        <a href="{{ url_for('alerts_page') }}" class="active"><i class="fas fa-bell"></i> Alerts</a>
+        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+    <div class="user-greeting">
+        <i class="fas fa-user-circle"></i>
+        <span>{{ current_user.username }}</span>
+    </div>
+</nav>
+
+<main class="dashboard-main">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-bell"></i> Alert Settings</h1>
+        <p>Configure your email alerts and notifications</p>
+    </div>
+    
+    <div class="stats-grid">
+        <div class="stat-card glass-card">
+            <div class="stat-icon"><i class="fas fa-envelope"></i></div>
+            <div class="stat-info">
+                <h3>Email Status</h3>
+                <div class="stat-value">{% if settings.email_alerts_enabled %}Active{% else %}Disabled{% endif %}</div>
+                <div class="stat-change">{{ settings.alert_email }}</div>
+            </div>
+        </div>
+        
+        <div class="stat-card glass-card">
+            <div class="stat-icon"><i class="fas fa-robot"></i></div>
+            <div class="stat-info">
+                <h3>AI Suggestions</h3>
+                <div class="stat-value">{% if settings.ai_suggestion_alerts %}ON{% else %}OFF{% endif %}</div>
+            </div>
+        </div>
+        
+        <div class="stat-card glass-card">
+            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-info">
+                <h3>Price Thresholds</h3>
+                <div class="stat-value">{% if settings.price_threshold_alerts %}ON{% else %}OFF{% endif %}</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="glass-card" style="padding: 30px; margin-bottom: 30px;">
+        <h2 style="margin-bottom: 20px;"><i class="fas fa-sliders-h"></i> Alert Configuration</h2>
+        
+        <form method="POST" action="{{ url_for('update_alert_settings') }}">
+            <div style="margin-bottom: 25px;">
+                <h3 style="margin-bottom: 15px; color: #00d4ff;">Email Settings</h3>
+                <label style="display: block; margin-bottom: 10px;">
+                    <input type="checkbox" name="email_alerts_enabled" {% if settings.email_alerts_enabled %}checked{% endif %}>
+                    Enable Email Alerts
+                </label>
+                <div class="input-group" style="margin-top: 15px;">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" name="alert_email" value="{{ settings.alert_email }}" placeholder="Alert Email Address" required>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 25px;">
+                <h3 style="margin-bottom: 15px; color: #00d4ff;">Alert Types</h3>
+                <label style="display: block; margin-bottom: 10px;">
+                    <input type="checkbox" name="ai_suggestion_alerts" {% if settings.ai_suggestion_alerts %}checked{% endif %}>
+                    AI Suggestion Alerts (Buy/Sell/Hold recommendations)
+                </label>
+                <label style="display: block; margin-bottom: 10px;">
+                    <input type="checkbox" name="price_threshold_alerts" {% if settings.price_threshold_alerts %}checked{% endif %}>
+                    Price Threshold Alerts
+                </label>
+                <label style="display: block; margin-bottom: 10px;">
+                    <input type="checkbox" name="daily_summary" {% if settings.daily_summary %}checked{% endif %}>
+                    Daily Portfolio Summary Email
+                </label>
+            </div>
+            
+            <div style="margin-bottom: 25px;">
+                <h3 style="margin-bottom: 15px; color: #00d4ff;">Price Thresholds</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div>
+                        <label>Gold (XAU) Threshold</label>
+                        <input type="number" name="gold_threshold" value="{{ settings.gold_threshold }}" step="10" style="width: 100%; padding: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: white;">
+                    </div>
+                    <div>
+                        <label>Bitcoin (BTC) Threshold</label>
+                        <input type="number" name="btc_threshold" value="{{ settings.btc_threshold }}" step="100" style="width: 100%; padding: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: white;">
+                    </div>
+                    <div>
+                        <label>Ethereum (ETH) Threshold</label>
+                        <input type="number" name="eth_threshold" value="{{ settings.eth_threshold }}" step="50" style="width: 100%; padding: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: white;">
+                    </div>
+                    <div>
+                        <label>Binance Coin (BNB) Threshold</label>
+                        <input type="number" name="bnb_threshold" value="{{ settings.bnb_threshold }}" step="10" style="width: 100%; padding: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: white;">
+                    </div>
+                </div>
+                <p style="font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 10px;">
+                    <i class="fas fa-info-circle"></i> You'll receive an alert when prices cross these thresholds
+                </p>
+            </div>
+            
+            <div style="display: flex; gap: 15px;">
+                <button type="submit" class="btn-primary">Save Alert Settings</button>
+                <a href="{{ url_for('test_alert') }}" class="btn-primary" style="background: linear-gradient(135deg, #00b09b, #00d4ff);">Send Test Alert</a>
+            </div>
+        </form>
+    </div>
+    
+    <div class="glass-card" style="padding: 30px;">
+        <h2 style="margin-bottom: 20px;"><i class="fas fa-history"></i> Alert History</h2>
+        
+        {% if alert_history %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Type</th>
+                            <th>Asset</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in alert_history %}
+                        <tr>
+                            <td style="padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);">{{ alert.sent_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            <td style="padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                {% if alert.alert_type == 'ai_suggestion' %}
+                                    <span style="color: #00d4ff;"><i class="fas fa-robot"></i> AI Alert</span>
+                                {% else %}
+                                    <span style="color: #ffaa00;"><i class="fas fa-chart-line"></i> Price Alert</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);">{{ alert.asset or '-' }}</td>
+                            <td style="padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.1);">{{ alert.message }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="text-align: center; padding: 40px; color: rgba(255,255,255,0.5);">
+                <i class="fas fa-inbox"></i> No alerts sent yet
+            </p>
+        {% endif %}
+    </div>
+</main>
+{% endblock %}

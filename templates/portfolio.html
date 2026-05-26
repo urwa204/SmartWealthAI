@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Portfolio - AI Investment Portal{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-chart-line"></i>
+        <span>SmartWealth<span class="highlight">AI</span></span>
+    </div>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="{{ url_for('portfolio') }}" class="active"><i class="fas fa-briefcase"></i> Portfolio</a>
+        <a href="{{ url_for('historical') }}"><i class="fas fa-chart-line"></i> Historical</a>
+        <a href="{{ url_for('profile') }}"><i class="fas fa-user-circle"></i> Profile</a>
+        <a href="{{ url_for('help') }}"><i class="fas fa-question-circle"></i> Help</a>
+        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+    <div class="user-greeting">
+        <i class="fas fa-user-circle"></i>
+        <span>{{ current_user.username }}</span>
+    </div>
+</nav>
+
+<main class="portfolio-main">
+    <div class="portfolio-header">
+        <h1>My Portfolio</h1>
+        <button class="btn-primary" onclick="openAddModal()"><i class="fas fa-plus"></i> Add Holding</button>
+    </div>
+    
+    <div class="portfolio-summary glass-card">
+        <div class="summary-item">
+            <h3>Total Investment</h3>
+            <div class="summary-value" id="total-invested">$0</div>
+        </div>
+        <div class="summary-item">
+            <h3>Current Value</h3>
+            <div class="summary-value" id="current-value">$0</div>
+        </div>
+        <div class="summary-item">
+            <h3>Total Return</h3>
+            <div class="summary-value" id="total-return">$0</div>
+        </div>
+    </div>
+    
+    <div class="holdings-table glass-card">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th>Asset</th>
+                    <th>Symbol</th>
+                    <th>Quantity</th>
+                    <th>Purchase Price</th>
+                    <th>Current Price</th>
+                    <th>Current Value</th>
+                    <th>Profit/Loss</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="holdings-list">
+                {% for holding in holdings %}
+                <tr id="holding-{{ holding.id }}">
+                    <td>{{ holding.asset_type|capitalize }}</td>
+                    <td>{{ holding.asset_symbol }}</td>
+                    <td>{{ holding.quantity }}</td>
+                    <td>${{ "%.2f"|format(holding.purchase_price) }}</td>
+                    <td id="price-{{ holding.asset_symbol }}">Loading...</td>
+                    <td id="value-{{ holding.id }}">-</td>
+                    <td id="pnl-{{ holding.id }}">-</td>
+                    <td><a href="{{ url_for('delete_holding', id=holding.id) }}" class="delete-btn" style="color: #ff4444;"><i class="fas fa-trash"></i></a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<div id="addModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 1000;">
+    <div class="modal-content glass-card" style="width: 90%; max-width: 500px; padding: 30px;">
+        <span class="close" onclick="closeAddModal()" style="float: right; font-size: 28px; cursor: pointer;">&times;</span>
+        <h2>Add Investment</h2>
+        <form method="POST" action="{{ url_for('add_holding') }}">
+            <select name="asset_type" required style="width: 100%; padding: 12px; margin: 10px 0; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: white;">
+                <option value="gold">Gold</option>
+                <option value="crypto">Cryptocurrency</option>
+            </select>
+            <input type="text" name="asset_symbol" placeholder="Symbol (BTC, ETH, XAU)" required style="width: 100%; padding: 12px; margin: 10px 0; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: white;">
+            <input type="number" name="quantity" step="any" placeholder="Quantity" required style="width: 100%; padding: 12px; margin: 10px 0; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: white;">
+            <input type="number" name="purchase_price" step="any" placeholder="Purchase Price (USD)" required style="width: 100%; padding: 12px; margin: 10px 0; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: white;">
+            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 10px;">Add to Portfolio</button>
+        </form>
+    </div>
+</div>
+
+<script>
+// Map symbols to API symbols
+const symbolMap = {
+    'XAU': 'GOLD',
+    'BTC': 'BTC-USD',
+    'ETH': 'ETH-USD',
+    'BNB': 'BNB-USD'
+};
+
+// Get current prices for all assets
+async function getCurrentPrices() {
+    try {
+        const response = await fetch('/api/market-data');
+        const data = await response.json();
+        
+        const prices = {};
+        
+        // Gold price
+        prices['XAU'] = data.gold.price;
+        prices['GOLD'] = data.gold.price;
+        
+        // Crypto prices
+        for (let crypto of data.crypto) {
+            if (crypto.symbol === 'BTC') prices['BTC'] = crypto.price;
+            if (crypto.symbol === 'ETH') prices['ETH'] = crypto.price;
+            if (crypto.symbol === 'BNB') prices['BNB'] = crypto.price;
+        }
+        
+        return prices;
+    } catch (error) {
+        console.error('Error fetching prices:', error);
+        return {};
+    }
+}
+
+// Update portfolio calculations
+async function updatePortfolio() {
+    const prices = await getCurrentPrices();
+    
+    let totalInvestment = 0;
+    let totalCurrentValue = 0;
+    
+    // Update each holding
+    const rows = document.querySelectorAll('#holdings-list tr');
+    
+    for (let row of rows) {
+        const symbol = row.cells[1].innerText;
+        const quantity = parseFloat(row.cells[2].innerText);
+        const purchasePrice = parseFloat(row.cells[3].innerText.replace('$', ''));
+        
+        const currentPrice = prices[symbol] || prices['XAU'] || 0;
+        
+        if (currentPrice > 0) {
+            const currentValue = quantity * currentPrice;
+            const investedValue = quantity * purchasePrice;
+            const profitLoss = currentValue - investedValue;
+            const profitLossPercent = (profitLoss / investedValue) * 100;
+            
+            totalInvestment += investedValue;
+            totalCurrentValue += currentValue;
+            
+            // Update row values
+            row.cells[4].innerHTML = `$${currentPrice.toLocaleString()}`;
+            row.cells[5].innerHTML = `$${currentValue.toLocaleString()}`;
+            
+            const pnlColor = profitLoss >= 0 ? '#00ff88' : '#ff4444';
+            const pnlSymbol = profitLoss >= 0 ? '+' : '';
+            row.cells[6].innerHTML = `<span style="color: ${pnlColor}">${pnlSymbol}$${profitLoss.toLocaleString()} (${pnlSymbol}${profitLossPercent.toFixed(2)}%)</span>`;
+        }
+    }
+    
+    // Update summary
+    const totalReturn = totalCurrentValue - totalInvestment;
+    const returnPercent = totalInvestment > 0 ? (totalReturn / totalInvestment) * 100 : 0;
+    const returnColor = totalReturn >= 0 ? '#00ff88' : '#ff4444';
+    const returnSymbol = totalReturn >= 0 ? '+' : '';
+    
+    document.getElementById('total-invested').innerHTML = `$${totalInvestment.toLocaleString()}`;
+    document.getElementById('current-value').innerHTML = `$${totalCurrentValue.toLocaleString()}`;
+    document.getElementById('total-return').innerHTML = `<span style="color: ${returnColor}">${returnSymbol}$${totalReturn.toLocaleString()} (${returnSymbol}${returnPercent.toFixed(2)}%)</span>`;
+}
+
+function openAddModal() {
+    document.getElementById('addModal').style.display = 'flex';
+}
+
+function closeAddModal() {
+    document.getElementById('addModal').style.display = 'none';
+}
+
+// Update every 30 seconds - ONLY PORTFOLIO VALUES, NO AI CALLS
+document.addEventListener('DOMContentLoaded', function() {
+    updatePortfolio();
+    setInterval(updatePortfolio, 30000);
+});
+</script>
+{% endblock %}
