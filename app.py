@@ -443,6 +443,25 @@ def upload_profile_pic():
         flash('Invalid file type. Use PNG, JPG, JPEG, or GIF', 'danger')
     return redirect(url_for('profile'))
 
+# ==================== REMOVE PROFILE PICTURE ROUTE (NEW) ====================
+@app.route('/remove-profile-pic', methods=['POST'])
+@login_required
+def remove_profile_pic():
+    try:
+        # Delete old file if not default
+        if current_user.profile_picture != 'default.png':
+            old_path = os.path.join(app.config['UPLOAD_FOLDER'], current_user.profile_picture)
+            if os.path.exists(old_path):
+                os.remove(old_path)
+        
+        # Set to default
+        current_user.profile_picture = 'default.png'
+        db.session.commit()
+        
+        return jsonify({'success': True, 'message': 'Profile picture removed successfully'})
+    except Exception as e:
+        return jsonify({'success': False, 'message': str(e)}), 500
+
 @app.route('/get-stats')
 @login_required
 def get_stats():

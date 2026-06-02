@@ -740,7 +740,18 @@ body::before {
         if (currentChart) currentChart.destroy();
         
         const isUp = prices[prices.length - 1] >= prices[0];
-        const lineColor = isUp ? '#00ff88' : '#ff4444';
+        // Red if down, Green if up
+        const lineColor = isUp ? '#00ff88' : '#ff3333';
+        
+        // Gradient for area fill (matching line color)
+        const gradient = ctx.createLinearGradient(0, 0, 0, 380);
+        if (isUp) {
+            gradient.addColorStop(0, 'rgba(0, 255, 136, 0.25)');
+            gradient.addColorStop(1, 'rgba(0, 255, 136, 0.02)');
+        } else {
+            gradient.addColorStop(0, 'rgba(255, 51, 51, 0.25)');
+            gradient.addColorStop(1, 'rgba(255, 51, 51, 0.02)');
+        }
         
         currentChart = new Chart(ctx, {
             type: 'line',
@@ -750,31 +761,88 @@ body::before {
                     label: 'Price (USD)',
                     data: prices,
                     borderColor: lineColor,
-                    backgroundColor: isUp ? 'rgba(0, 255, 136, 0.04)' : 'rgba(255, 68, 68, 0.04)',
-                    borderWidth: 2,
+                    backgroundColor: gradient,
+                    borderWidth: 2.5,
                     fill: true,
                     tension: 0.3,
                     pointRadius: 0,
-                    pointHoverRadius: 5,
-                    animation: { duration: 800 }
+                    pointHoverRadius: 0,
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutCubic'
+                    }
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: true,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
                 plugins: {
-                    legend: { labels: { color: 'rgba(255,255,255,0.6)', font: { size: 11 } } },
+                    legend: { 
+                        labels: { 
+                            color: 'rgba(255,255,255,0.6)', 
+                            font: { size: 11, weight: '500' },
+                            usePointStyle: true,
+                            pointStyle: 'line'
+                        } 
+                    },
                     tooltip: { 
-                        callbacks: { label: function(context) { return `$${context.raw.toLocaleString()}`; } },
-                        backgroundColor: '#0f1425',
+                        callbacks: { 
+                            label: function(context) { 
+                                return `💰 $${context.raw.toLocaleString()}`; 
+                            } 
+                        },
+                        backgroundColor: 'rgba(5, 8, 20, 0.95)',
                         titleColor: '#00d4ff',
+                        bodyColor: 'white',
                         borderColor: '#00d4ff',
-                        borderWidth: 1
+                        borderWidth: 1,
+                        padding: 10,
+                        displayColors: false
                     }
                 },
                 scales: {
-                    x: { ticks: { color: 'rgba(255,255,255,0.4)', maxRotation: 45 }, grid: { color: 'rgba(255,255,255,0.04)' } },
-                    y: { ticks: { color: 'rgba(255,255,255,0.4)', callback: function(v) { return '$' + v.toLocaleString(); } }, grid: { color: 'rgba(255,255,255,0.04)' } }
+                    x: { 
+                        ticks: { color: 'rgba(255,255,255,0.4)', maxRotation: 45, font: { size: 11 } }, 
+                        grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
+                        title: {
+                            display: true,
+                            text: 'Date',
+                            color: 'rgba(255,255,255,0.4)',
+                            font: { size: 11 }
+                        },
+                        animation: {
+                            duration: 800,
+                            easing: 'easeOutQuad'
+                        }
+                    },
+                    y: { 
+                        ticks: { 
+                            color: 'rgba(255,255,255,0.4)', 
+                            callback: function(v) { 
+                                return '$' + v.toLocaleString(); 
+                            },
+                            font: { size: 11 }
+                        }, 
+                        grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
+                        title: {
+                            display: true,
+                            text: 'Price (USD)',
+                            color: 'rgba(255,255,255,0.4)',
+                            font: { size: 11 }
+                        },
+                        animation: {
+                            duration: 800,
+                            easing: 'easeOutQuad'
+                        }
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeOutCubic'
                 }
             }
         });
@@ -782,14 +850,14 @@ body::before {
 
     function updateTechnicalSummary(data) {
         const perf = data.performance;
-        const changeColor = perf.change_percent >= 0 ? '#00ff88' : '#ff4444';
+        const changeColor = perf.change_percent >= 0 ? '#00ff88' : '#ff3333';
         const changeSymbol = perf.change_percent >= 0 ? '+' : '';
         
         document.getElementById('technical-summary').innerHTML = `
             <div class="tech-grid">
                 <div class="tech-card"><h4 style="font-size: 11px; margin-bottom: 6px; color: rgba(255,255,255,0.5);">PERIOD RETURN</h4><div class="tech-value" style="color: ${changeColor}; font-size: 22px;">${changeSymbol}${perf.change_percent}%</div><div style="font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 5px;">$${perf.start_price.toLocaleString()} → $${perf.end_price.toLocaleString()}</div></div>
                 <div class="tech-card"><h4 style="font-size: 11px; margin-bottom: 6px; color: rgba(255,255,255,0.5);">HIGHEST</h4><div class="tech-value" style="color: #00ff88; font-size: 22px;">$${perf.highest_price.toLocaleString()}</div></div>
-                <div class="tech-card"><h4 style="font-size: 11px; margin-bottom: 6px; color: rgba(255,255,255,0.5);">LOWEST</h4><div class="tech-value" style="color: #ff4444; font-size: 22px;">$${perf.lowest_price.toLocaleString()}</div></div>
+                <div class="tech-card"><h4 style="font-size: 11px; margin-bottom: 6px; color: rgba(255,255,255,0.5);">LOWEST</h4><div class="tech-value" style="color: #ff3333; font-size: 22px;">$${perf.lowest_price.toLocaleString()}</div></div>
                 <div class="tech-card"><h4 style="font-size: 11px; margin-bottom: 6px; color: rgba(255,255,255,0.5);">VOLATILITY</h4><div class="tech-value" style="color: #00d4ff; font-size: 22px;">${perf.volatility}%</div></div>
             </div>
             <div class="trend-analysis" style="margin-top: 16px;"><span style="font-weight: 600;">Trend Analysis:</span> ${perf.trend_analysis}</div>
@@ -806,7 +874,7 @@ body::before {
         let tableHtml = `<table class="stats-table"><thead><tr><th>DATE</th><th>OPEN</th><th>HIGH</th><th>LOW</th><th>CLOSE</th><th>VOLUME</th></tr></thead><tbody>`;
         for (let i = 0; i < Math.min(15, historical.length); i++) {
             const item = historical[i];
-            tableHtml += `<tr><td style="color: rgba(255,255,255,0.7);">${item.date}</td><td>$${item.open.toLocaleString()}</td><td style="color: #00ff88;">$${item.high.toLocaleString()}</td><td style="color: #ff4444;">$${item.low.toLocaleString()}</td><td>$${item.close.toLocaleString()}</td><td>${(item.volume / 1000000).toFixed(2)}M</td></tr>`;
+            tableHtml += `<tr><td style="color: rgba(255,255,255,0.7);">${item.date}</td><td style="color: rgba(255,255,255,0.8);">$${item.open.toLocaleString()}</td><td style="color: #00ff88;">$${item.high.toLocaleString()}</td><td style="color: #ff3333;">$${item.low.toLocaleString()}</td><td style="color: rgba(255,255,255,0.8);">$${item.close.toLocaleString()}</td><td style="color: rgba(255,255,255,0.6);">${(item.volume / 1000000).toFixed(2)}M</td></tr>`;
         }
         tableHtml += `</tbody></table>`;
         document.getElementById('stats-table').innerHTML = tableHtml;
