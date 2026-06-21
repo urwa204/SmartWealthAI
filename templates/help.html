@@ -140,17 +140,17 @@
         line-height: 1.4;
     }
     
-    /* ==================== PROFESSIONAL FAQ SECTION - SINGLE LINE ==================== */
+    /* ==================== FAQ SECTION - SINGLE LINE (FIXED) ==================== */
     .faq-grid {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
         margin-bottom: 35px;
     }
     
     .faq-item {
         background: rgba(10,14,39,0.6);
-        border-radius: 12px;
+        border-radius: 16px;
         border: 1px solid rgba(0,212,255,0.1);
         overflow: hidden;
         transition: all 0.3s ease;
@@ -160,40 +160,40 @@
     .faq-item:hover {
         border-color: rgba(0,212,255,0.3);
         background: rgba(10,14,39,0.8);
-        transform: translateX(4px);
+        transform: translateY(-2px);
     }
     
     .faq-question {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 16px 22px;
+        padding: 20px 24px;
         transition: all 0.3s ease;
     }
     
     .faq-question h3 {
-        font-size: 14px;
-        font-weight: 500;
+        font-size: 15px;
+        font-weight: 600;
         margin: 0;
         display: flex;
         align-items: center;
         gap: 12px;
-        color: rgba(255,255,255,0.85);
+        color: rgba(255,255,255,0.9);
     }
     
     .faq-question h3 i {
-        font-size: 18px;
-        width: 24px;
+        font-size: 20px;
+        width: 28px;
         color: #00d4ff;
     }
     
     .faq-icon {
         color: #00d4ff;
-        font-size: 13px;
+        font-size: 14px;
         transition: all 0.3s ease;
         background: rgba(0,212,255,0.1);
-        width: 26px;
-        height: 26px;
+        width: 28px;
+        height: 28px;
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -207,8 +207,8 @@
     
     .faq-answer {
         display: none;
-        padding: 0 22px 18px 58px;
-        color: rgba(255,255,255,0.55);
+        padding: 0 24px 24px 64px;
+        color: rgba(255,255,255,0.6);
         font-size: 13px;
         line-height: 1.6;
         border-top: 1px solid rgba(0,212,255,0.08);
@@ -374,15 +374,15 @@
         }
         
         .faq-question {
-            padding: 14px 16px;
+            padding: 16px 18px;
         }
         
         .faq-question h3 {
-            font-size: 12px;
+            font-size: 13px;
         }
         
         .faq-answer {
-            padding: 0 16px 14px 50px;
+            padding: 0 18px 18px 52px;
         }
     }
 </style>
@@ -442,7 +442,7 @@
             </div>
         </div>
 
-        <!-- Frequently Asked Questions - Professional Single Line -->
+        <!-- Frequently Asked Questions - SINGLE COLUMN -->
         <div class="section-title">
             <i class="fas fa-question-circle"></i>
             <span>Frequently Asked Questions</span>
@@ -607,17 +607,21 @@
 
 <script>
     function toggleFAQ(element) {
-        const answer = element.querySelector('.faq-answer');
-        const isActive = element.classList.contains('active');
+        var answer = element.querySelector('.faq-answer');
+        var isActive = element.classList.contains('active');
         
         // Close all other FAQs
-        document.querySelectorAll('.faq-item').forEach(item => {
+        var allFaqs = document.querySelectorAll('.faq-item');
+        for (var i = 0; i < allFaqs.length; i++) {
+            var item = allFaqs[i];
             if (item !== element) {
                 item.classList.remove('active');
-                const otherAnswer = item.querySelector('.faq-answer');
-                if (otherAnswer) otherAnswer.style.display = 'none';
+                var otherAnswer = item.querySelector('.faq-answer');
+                if (otherAnswer) {
+                    otherAnswer.style.display = 'none';
+                }
             }
-        });
+        }
         
         // Toggle current FAQ
         if (!isActive) {
@@ -631,11 +635,15 @@
     
     // Initialize all FAQs as closed
     document.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('.faq-item').forEach(item => {
+        var allFaqs = document.querySelectorAll('.faq-item');
+        for (var i = 0; i < allFaqs.length; i++) {
+            var item = allFaqs[i];
             item.classList.remove('active');
-            const answer = item.querySelector('.faq-answer');
-            if (answer) answer.style.display = 'none';
-        });
+            var answer = item.querySelector('.faq-answer');
+            if (answer) {
+                answer.style.display = 'none';
+            }
+        }
     });
 </script>
 {% endblock %}
