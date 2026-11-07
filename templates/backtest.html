@@ -1,0 +1,425 @@
+{% extends "base.html" %}
+
+{% block title %}Backtesting - SmartWealth AI{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-chart-line"></i>
+        <span>SmartWealth<span class="highlight">AI</span></span>
+    </div>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="{{ url_for('portfolio') }}"><i class="fas fa-briefcase"></i> Portfolio</a>
+        <a href="{{ url_for('historical') }}"><i class="fas fa-chart-line"></i> Historical</a>
+        <a href="{{ url_for('backtest') }}" class="active"><i class="fas fa-flask"></i> Backtest</a>
+        <a href="{{ url_for('feedback') }}"><i class="fas fa-comment-dots"></i> Feedback</a>
+        <a href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i> Reports</a>
+        <a href="{{ url_for('profile') }}"><i class="fas fa-user-circle"></i> Profile</a>
+        <a href="{{ url_for('help') }}"><i class="fas fa-question-circle"></i> Help</a>
+        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+    <div class="user-greeting">
+        <i class="fas fa-user-circle"></i>
+        <span>{{ username }}</span>
+    </div>
+</nav>
+
+<main class="dashboard-main">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-flask"></i> Strategy Backtesting</h1>
+        <p>Test our AI investment strategy on historical data</p>
+    </div>
+
+    <!-- Information Banner -->
+    <div class="glass-card" style="padding: 20px; margin-bottom: 30px; background: rgba(0, 212, 255, 0.1); border-left: 4px solid #00d4ff;">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <i class="fas fa-info-circle" style="font-size: 24px; color: #00d4ff;"></i>
+            <div>
+                <h3 style="margin: 0; color: #00d4ff;">What is Backtesting?</h3>
+                <p style="margin: 5px 0 0 0; color: rgba(255,255,255,0.8); font-size: 14px;">
+                    Backtesting tests our AI strategy on past market data to see how it would have performed.
+                    This helps you evaluate the effectiveness of AI predictions before making real investments.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Configuration Panel -->
+    <div class="glass-card" style="padding: 30px; margin-bottom: 30px;">
+        <h2 style="margin-bottom: 20px;"><i class="fas fa-cog"></i> Backtest Configuration</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            <div>
+                <label style="display: block; margin-bottom: 10px; font-weight: 600;">
+                    <i class="fas fa-coins"></i> Select Asset
+                </label>
+                <select id="assetSelect" style="width: 100%; padding: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: white; font-size: 14px;">
+                    <option value="GOLD">Gold (XAU/USD)</option>
+                    <option value="BTC">Bitcoin (BTC)</option>
+                    <option value="ETH">Ethereum (ETH)</option>
+                    <option value="BNB">Binance Coin (BNB)</option>
+                </select>
+            </div>
+            
+            <div>
+                <label style="display: block; margin-bottom: 10px; font-weight: 600;">
+                    <i class="fas fa-calendar"></i> Backtest Period
+                </label>
+                <select id="periodSelect" style="width: 100%; padding: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: white; font-size: 14px;">
+                    <option value="30">30 Days (1 Month)</option>
+                    <option value="60">60 Days (2 Months)</option>
+                    <option value="90">90 Days (3 Months)</option>
+                </select>
+            </div>
+        </div>
+        
+        <button id="runBacktestBtn" onclick="runBacktest()" class="btn-primary" style="margin-top: 20px; padding: 14px 40px; font-size: 16px; width: 100%;">
+            <i class="fas fa-play"></i> Run Backtest
+        </button>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="backtestLoading" style="display: none; text-align: center; padding: 60px;">
+        <i class="fas fa-spinner fa-spin" style="font-size: 48px; color: #00d4ff;"></i>
+        <h3 style="margin-top: 20px;">Running Backtest...</h3>
+        <p style="color: rgba(255,255,255,0.6);">Analyzing historical data and testing AI strategy</p>
+    </div>
+
+    <!-- Results Section -->
+    <div id="backtestResults" style="display: none;">
+        
+        <!-- Performance Summary -->
+        <div class="glass-card" style="padding: 30px; margin-bottom: 30px;">
+            <h2 style="margin-bottom: 20px;"><i class="fas fa-chart-bar"></i> Performance Summary</h2>
+            <div class="stats-grid" id="summaryCards">
+                <!-- Filled by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Strategy Comparison Chart -->
+        <div class="glass-card" style="padding: 30px; margin-bottom: 30px;">
+            <h2 style="margin-bottom: 20px;"><i class="fas fa-chart-line"></i> Strategy Comparison</h2>
+            <p style="color: rgba(255,255,255,0.6); margin-bottom: 20px;">
+                AI Strategy vs Buy and Hold Strategy performance over time
+            </p>
+            <div style="width: 100%; height: 400px;">
+                <canvas id="comparisonChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Verdict Box -->
+        <div class="glass-card" style="padding: 30px; margin-bottom: 30px;" id="verdictBox">
+            <!-- Filled by JavaScript -->
+        </div>
+
+        <!-- Trade History -->
+        <div class="glass-card" style="padding: 30px;">
+            <h2 style="margin-bottom: 20px;"><i class="fas fa-history"></i> Recent Trades</h2>
+            <div id="tradeHistory" style="overflow-x: auto;">
+                <!-- Filled by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    {% if past_results %}
+    <div class="glass-card" style="padding: 30px; margin-top: 30px;">
+        <h2 style="margin-bottom: 20px;"><i class="fas fa-history"></i> Previous Backtests</h2>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(255,255,255,0.2);">
+                        <th style="padding: 12px; text-align: left;">Date</th>
+                        <th style="padding: 12px; text-align: left;">Asset</th>
+                        <th style="padding: 12px; text-align: center;">Period</th>
+                        <th style="padding: 12px; text-align: right;">AI Return</th>
+                        <th style="padding: 12px; text-align: right;">Buy and Hold</th>
+                        <th style="padding: 12px; text-align: right;">Win Rate</th>
+                        <th style="padding: 12px; text-align: right;">Trades</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in past_results %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <td style="padding: 12px;">{{ result.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td style="padding: 12px;"><strong>{{ result.asset }}</strong></td>
+                        <td style="padding: 12px; text-align: center;">{{ result.period }} days</td>
+                        <td style="padding: 12px; text-align: right; color: {% if result.total_return >= 0 %}#00ff88{% else %}#ff4444{% endif %};">
+                            <strong>{% if result.total_return >= 0 %}+{% endif %}{{ result.total_return }}%</strong>
+                        </td>
+                        <td style="padding: 12px; text-align: right; color: rgba(255,255,255,0.7);">
+                            {% if result.buy_hold_return >= 0 %}+{% endif %}{{ result.buy_hold_return }}%
+                        </td>
+                        <td style="padding: 12px; text-align: right;">{{ result.win_rate }}%</td>
+                        <td style="padding: 12px; text-align: right;">{{ result.total_trades }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    let comparisonChart = null;
+
+    async function runBacktest() {
+        const asset = document.getElementById('assetSelect').value;
+        const period = document.getElementById('periodSelect').value;
+        const btn = document.getElementById('runBacktestBtn');
+
+        document.getElementById('backtestLoading').style.display = 'block';
+        document.getElementById('backtestResults').style.display = 'none';
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running...';
+
+        try {
+            const response = await fetch('/api/run-backtest', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ asset: asset, period: parseInt(period) })
+            });
+
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                displayResults(result.data);
+            } else {
+                alert('Error: ' + result.message);
+            }
+        } catch (error) {
+            console.error('Backtest error:', error);
+            alert('Backtest failed. Please try again.');
+        } finally {
+            document.getElementById('backtestLoading').style.display = 'none';
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-play"></i> Run Backtest';
+        }
+    }
+
+    function displayResults(data) {
+        const resultsDiv = document.getElementById('backtestResults');
+        resultsDiv.style.display = 'block';
+
+        const summaryCards = document.getElementById('summaryCards');
+        const returnColor = data.total_return >= 0 ? '#00ff88' : '#ff4444';
+        const returnIcon = data.total_return >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down';
+        const comparisonColor = data.total_return >= data.buy_hold_return ? '#00ff88' : '#ff4444';
+        const comparisonText = data.total_return >= data.buy_hold_return ? 'Outperformed' : 'Underperformed';
+        const aiSign = data.total_return >= 0 ? '+' : '';
+        const bhSign = data.buy_hold_return >= 0 ? '+' : '';
+
+        summaryCards.innerHTML = `
+            <div class="stat-card glass-card">
+                <div class="stat-icon" style="color: ${returnColor};"><i class="fas ${returnIcon}"></i></div>
+                <div class="stat-info">
+                    <h3>AI Strategy Return</h3>
+                    <div class="stat-value" style="color: ${returnColor};">${aiSign}${data.total_return}%</div>
+                    <div class="stat-change">Final: $${data.final_value.toLocaleString()}</div>
+                </div>
+            </div>
+
+            <div class="stat-card glass-card">
+                <div class="stat-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                <div class="stat-info">
+                    <h3>Buy and Hold Return</h3>
+                    <div class="stat-value">${bhSign}${data.buy_hold_return}%</div>
+                    <div class="stat-change">Starting: $${data.initial_capital.toLocaleString()}</div>
+                </div>
+            </div>
+
+            <div class="stat-card glass-card">
+                <div class="stat-icon"><i class="fas fa-bullseye"></i></div>
+                <div class="stat-info">
+                    <h3>Win Rate</h3>
+                    <div class="stat-value">${data.win_rate}%</div>
+                    <div class="stat-change">${data.correct_predictions} of ${data.total_trades} trades</div>
+                </div>
+            </div>
+
+            <div class="stat-card glass-card">
+                <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-info">
+                    <h3>Total Trades</h3>
+                    <div class="stat-value">${data.total_trades}</div>
+                    <div class="stat-change">Max Drawdown: ${data.max_drawdown}%</div>
+                </div>
+            </div>
+
+            <div class="stat-card glass-card" style="border: 2px solid ${comparisonColor};">
+                <div class="stat-icon" style="color: ${comparisonColor};"><i class="fas fa-trophy"></i></div>
+                <div class="stat-info">
+                    <h3>AI vs Buy and Hold</h3>
+                    <div class="stat-value" style="color: ${comparisonColor}; font-size: 20px;">${comparisonText}</div>
+                    <div class="stat-change">by ${Math.abs(data.total_return - data.buy_hold_return).toFixed(2)}%</div>
+                </div>
+            </div>
+        `;
+
+        drawComparisonChart(data);
+
+        const verdictBox = document.getElementById('verdictBox');
+        let verdictIcon, verdictColor, verdictTitle, verdictMessage;
+
+        if (data.total_return > data.buy_hold_return) {
+            verdictIcon = 'fa-check-circle';
+            verdictColor = '#00ff88';
+            verdictTitle = 'AI Strategy Outperformed!';
+            verdictMessage = `The AI strategy generated ${data.total_return}% return, beating Buy and Hold strategy by ${(data.total_return - data.buy_hold_return).toFixed(2)}%. This indicates the AI predictions were effective during this period.`;
+        } else if (data.total_return === data.buy_hold_return) {
+            verdictIcon = 'fa-equals';
+            verdictColor = '#ffaa00';
+            verdictTitle = 'Performance Matched Buy and Hold';
+            verdictMessage = `Both strategies generated the same return of ${data.total_return}%. In volatile markets, AI strategy may perform differently.`;
+        } else {
+            verdictIcon = 'fa-info-circle';
+            verdictColor = '#ffaa00';
+            verdictTitle = 'Buy and Hold Outperformed';
+            verdictMessage = `Buy and Hold generated ${data.buy_hold_return}% while AI strategy generated ${data.total_return}%. In strong trending markets, holding may outperform active trading.`;
+        }
+
+        verdictBox.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 20px; padding: 15px; background: ${verdictColor}20; border-left: 4px solid ${verdictColor}; border-radius: 10px;">
+                <i class="fas ${verdictIcon}" style="font-size: 40px; color: ${verdictColor};"></i>
+                <div>
+                    <h3 style="color: ${verdictColor}; margin: 0 0 5px 0;">${verdictTitle}</h3>
+                    <p style="margin: 0; color: rgba(255,255,255,0.9);">${verdictMessage}</p>
+                </div>
+            </div>
+        `;
+
+        const tradeHistoryDiv = document.getElementById('tradeHistory');
+        if (data.trade_history && data.trade_history.length > 0) {
+            let tableHTML = `
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 2px solid rgba(255,255,255,0.2);">
+                            <th style="padding: 12px; text-align: left;">Date</th>
+                            <th style="padding: 12px; text-align: center;">Action</th>
+                            <th style="padding: 12px; text-align: right;">Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            data.trade_history.forEach(trade => {
+                const actionColor = trade.action === 'BUY' ? '#00ff88' : '#ff4444';
+                const actionIcon = trade.action === 'BUY' ? 'fa-arrow-up' : 'fa-arrow-down';
+                tableHTML += `
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <td style="padding: 12px;">${trade.date}</td>
+                        <td style="padding: 12px; text-align: center; color: ${actionColor};">
+                            <i class="fas ${actionIcon}"></i> <strong>${trade.action}</strong>
+                        </td>
+                        <td style="padding: 12px; text-align: right;">$${trade.price.toLocaleString()}</td>
+                    </tr>
+                `;
+            });
+            tableHTML += '</tbody></table>';
+            tradeHistoryDiv.innerHTML = tableHTML;
+        } else {
+            tradeHistoryDiv.innerHTML = '<p style="text-align: center; padding: 20px; color: rgba(255,255,255,0.5);">No trades were made during this period</p>';
+        }
+
+        resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function drawComparisonChart(data) {
+        const ctx = document.getElementById('comparisonChart').getContext('2d');
+        
+        if (comparisonChart) {
+            comparisonChart.destroy();
+        }
+
+        comparisonChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.dates,
+                datasets: [
+                    {
+                        label: 'AI Strategy',
+                        data: data.portfolio_values,
+                        borderColor: '#00d4ff',
+                        backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 6
+                    },
+                    {
+                        label: 'Buy and Hold',
+                        data: data.buy_hold_values,
+                        borderColor: '#ffaa00',
+                        backgroundColor: 'rgba(255, 170, 0, 0.1)',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        fill: false,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: 'white',
+                            font: { size: 14 }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': $' + context.raw.toLocaleString();
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: 'rgba(255,255,255,0.7)',
+                            maxRotation: 45,
+                            minRotation: 45,
+                            autoSkip: true,
+                            maxTicksLimit: 10
+                        },
+                        grid: { color: 'rgba(255,255,255,0.1)' }
+                    },
+                    y: {
+                        ticks: {
+                            color: 'white',
+                            callback: function(value) {
+                                return '$' + value.toLocaleString();
+                            }
+                        },
+                        grid: { color: 'rgba(255,255,255,0.1)' }
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+<style>
+    #runBacktestBtn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 212, 255, 0.4);
+    }
+    
+    #runBacktestBtn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+</style>
+{% endblock %}

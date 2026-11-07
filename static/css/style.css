@@ -43,26 +43,29 @@
 
 body {
     font-family: 'Inter', sans-serif;
-    background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+    background: #0a1628;
+    background: linear-gradient(135deg, #0a1628 0%, #071020 50%, #0a1628 100%);
     color: #ffffff;
     min-height: 100vh;
     overflow-x: hidden;
 }
 
-/* Glassmorphism */
+/* Glassmorphism - NAVY */
 .glass-card {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(10px);
+    background: rgba(20, 35, 65, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(0, 212, 255, 0.2);
     transition: all 0.3s ease;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
 }
 
 .glass-card:hover {
     transform: translateY(-5px);
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.2);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    background: rgba(25, 42, 75, 0.9);
+    border-color: rgba(0, 212, 255, 0.5);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(0, 212, 255, 0.2);
 }
 
 /* Auth Pages */
@@ -119,7 +122,7 @@ body {
 }
 
 .auth-header p {
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.75);
 }
 
 .input-group {
@@ -132,14 +135,14 @@ body {
     left: 15px;
     top: 50%;
     transform: translateY(-50%);
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(0, 212, 255, 0.8);
 }
 
 .input-group input {
     width: 100%;
     padding: 14px 15px 14px 45px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(15, 28, 52, 0.9);
+    border: 1px solid rgba(0, 212, 255, 0.25);
     border-radius: 12px;
     color: white;
     font-size: 14px;
@@ -149,7 +152,8 @@ body {
 .input-group input:focus {
     outline: none;
     border-color: #00d4ff;
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(20, 35, 65, 0.95);
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
 }
 
 .toggle-password {
@@ -158,7 +162,7 @@ body {
     top: 50%;
     transform: translateY(-50%);
     cursor: pointer;
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.6);
 }
 
 .btn-primary {
@@ -171,11 +175,12 @@ body {
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
 }
 
 .btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 20px rgba(0, 212, 255, 0.3);
+    box-shadow: 0 10px 25px rgba(0, 212, 255, 0.5);
 }
 
 .btn-full {
@@ -185,7 +190,7 @@ body {
 .auth-footer {
     text-align: center;
     margin-top: 25px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.75);
 }
 
 .auth-footer a {
@@ -193,14 +198,15 @@ body {
     text-decoration: none;
 }
 
-/* Navbar */
+/* Navbar - SOLID NAVY */
 .navbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 20px 40px;
-    background: rgba(10, 14, 39, 0.95);
-    backdrop-filter: blur(10px);
+    background: rgba(7, 16, 32, 0.98);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(0, 212, 255, 0.2);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -212,7 +218,7 @@ body {
 }
 
 .nav-links a {
-    color: white;
+    color: rgba(255, 255, 255, 0.9);
     text-decoration: none;
     margin: 0 15px;
     padding: 8px 16px;
@@ -239,6 +245,11 @@ body {
 .dashboard-header h1 {
     font-size: 32px;
     margin-bottom: 10px;
+    color: #ffffff;
+}
+
+.dashboard-header p {
+    color: rgba(255, 255, 255, 0.75);
 }
 
 .stats-grid {
@@ -262,13 +273,14 @@ body {
 
 .stat-info h3 {
     font-size: 14px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.8);
     margin-bottom: 10px;
 }
 
 .stat-value {
     font-size: 28px;
     font-weight: 700;
+    color: #ffffff;
 }
 
 .stat-change {
@@ -290,6 +302,7 @@ body {
 
 .market-section h2, .ai-suggestions h2 {
     margin-bottom: 20px;
+    color: #ffffff;
 }
 
 .market-grid {
@@ -301,10 +314,10 @@ body {
 .loading {
     text-align: center;
     padding: 40px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.7);
 }
 
-/* AI Suggestions Styles */
+/* AI Suggestions */
 .suggestions-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -327,12 +340,13 @@ body {
     align-items: center;
     margin-bottom: 15px;
     padding-bottom: 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(0, 212, 255, 0.2);
 }
 
 .suggestion-header h3 {
     font-size: 18px;
     font-weight: 600;
+    color: #ffffff;
 }
 
 .suggestion-action {
@@ -340,19 +354,19 @@ body {
     font-weight: 700;
     padding: 5px 12px;
     border-radius: 20px;
-    background: rgba(0, 0, 0, 0.3);
+    background: rgba(0, 0, 0, 0.5);
 }
 
 .suggestion-price {
     margin-bottom: 15px;
     padding: 10px;
-    background: rgba(0, 0, 0, 0.2);
+    background: rgba(0, 0, 0, 0.4);
     border-radius: 10px;
 }
 
 .price-label {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.8);
     display: block;
     margin-bottom: 5px;
 }
@@ -381,7 +395,7 @@ body {
 
 .metric-label {
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.7);
     display: block;
     margin-bottom: 5px;
 }
@@ -389,11 +403,12 @@ body {
 .metric-value {
     font-size: 16px;
     font-weight: 600;
+    color: #ffffff;
 }
 
 .confidence-bar {
     height: 4px;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.2);
     border-radius: 2px;
     margin-top: 5px;
     overflow: hidden;
@@ -411,10 +426,11 @@ body {
     align-items: center;
     gap: 10px;
     padding: 10px;
-    background: rgba(0, 212, 255, 0.1);
+    background: rgba(0, 212, 255, 0.15);
     border-radius: 10px;
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.8);
+    color: rgba(255, 255, 255, 0.95);
+    border-left: 3px solid #00d4ff;
 }
 
 .suggestion-reason i {
@@ -450,7 +466,7 @@ body {
 
 .summary-item h3 {
     font-size: 14px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.8);
     margin-bottom: 10px;
 }
 
@@ -473,13 +489,15 @@ body {
 .holdings-table th {
     text-align: left;
     padding: 12px;
-    color: rgba(255, 255, 255, 0.6);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+    border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+    font-weight: 600;
 }
 
 .holdings-table td {
     padding: 12px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
 }
 
 .delete-btn {
@@ -501,7 +519,8 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.8);
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
     justify-content: center;
     align-items: center;
     z-index: 1000;
@@ -516,6 +535,7 @@ body {
 
 .modal-content h2 {
     margin-bottom: 20px;
+    color: #ffffff;
 }
 
 .modal-content input,
@@ -523,8 +543,8 @@ body {
     width: 100%;
     padding: 12px;
     margin: 10px 0;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(15, 28, 52, 0.95);
+    border: 1px solid rgba(0, 212, 255, 0.3);
     border-radius: 8px;
     color: white;
     font-size: 14px;
@@ -534,6 +554,7 @@ body {
 .modal-content select:focus {
     outline: none;
     border-color: #00d4ff;
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
 }
 
 .close {
@@ -552,7 +573,7 @@ body {
 .stat-card .stat-info h3 span {
     font-size: 10px;
     color: #00ff88;
-    background: rgba(0, 255, 136, 0.2);
+    background: rgba(0, 255, 136, 0.25);
     padding: 2px 6px;
     border-radius: 10px;
     margin-left: 8px;
@@ -567,7 +588,7 @@ body {
 .loading {
     text-align: center;
     padding: 40px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.7);
     font-size: 14px;
 }
 
@@ -586,12 +607,13 @@ body {
     position: fixed;
     bottom: 20px;
     right: 20px;
-    background: rgba(0, 0, 0, 0.7);
+    background: rgba(0, 0, 0, 0.9);
     padding: 5px 12px;
     border-radius: 20px;
     font-size: 10px;
     color: #00ff88;
     z-index: 999;
+    border: 1px solid rgba(0, 255, 136, 0.4);
 }
 
 .api-status i {
@@ -633,96 +655,94 @@ body {
     }
 }
 
-/* ========== POP-UP GLOW EFFECT - ALWAYS VISIBLE ========== */
-
-/* Gold Card */
+/* ========== GOLD CARD ========== */
 .gold-card {
     border: 2px solid #ffd700 !important;
-    background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 215, 0, 0.1)) !important;
-    box-shadow: 0 0 40px #ffd700, inset 0 0 20px rgba(255, 215, 0, 0.3) !important;
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 215, 0, 0.05)) !important;
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.4), inset 0 0 15px rgba(255, 215, 0, 0.1) !important;
     transition: all 0.3s ease !important;
-    animation: goldGlow 1.5s ease-in-out infinite !important;
+    animation: goldGlow 2s ease-in-out infinite !important;
 }
 
 @keyframes goldGlow {
-    0% { box-shadow: 0 0 20px #ffd700, inset 0 0 10px rgba(255, 215, 0, 0.2); }
-    50% { box-shadow: 0 0 50px #ffd700, inset 0 0 25px rgba(255, 215, 0, 0.5); }
-    100% { box-shadow: 0 0 20px #ffd700, inset 0 0 10px rgba(255, 215, 0, 0.2); }
+    0% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.3), inset 0 0 10px rgba(255, 215, 0, 0.1); }
+    50% { box-shadow: 0 0 35px rgba(255, 215, 0, 0.6), inset 0 0 20px rgba(255, 215, 0, 0.2); }
+    100% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.3), inset 0 0 10px rgba(255, 215, 0, 0.1); }
 }
 
 .gold-card:hover {
-    transform: translateY(-8px) scale(1.02) !important;
-    box-shadow: 0 0 70px #ffd700, inset 0 0 35px rgba(255, 215, 0, 0.7) !important;
+    transform: translateY(-6px) scale(1.01) !important;
+    box-shadow: 0 0 50px rgba(255, 215, 0, 0.7), inset 0 0 25px rgba(255, 215, 0, 0.3) !important;
     border-color: #ffea00 !important;
 }
 
-/* Bitcoin Card */
+/* ========== BITCOIN CARD ========== */
 .btc-card {
     border: 2px solid #f7931a !important;
-    background: linear-gradient(135deg, rgba(247, 147, 26, 0.3), rgba(247, 147, 26, 0.1)) !important;
-    box-shadow: 0 0 40px #f7931a, inset 0 0 20px rgba(247, 147, 26, 0.3) !important;
+    background: linear-gradient(135deg, rgba(247, 147, 26, 0.15), rgba(247, 147, 26, 0.05)) !important;
+    box-shadow: 0 0 25px rgba(247, 147, 26, 0.4), inset 0 0 15px rgba(247, 147, 26, 0.1) !important;
     transition: all 0.3s ease !important;
-    animation: btcGlow 1.5s ease-in-out infinite !important;
+    animation: btcGlow 2s ease-in-out infinite !important;
 }
 
 @keyframes btcGlow {
-    0% { box-shadow: 0 0 20px #f7931a, inset 0 0 10px rgba(247, 147, 26, 0.2); }
-    50% { box-shadow: 0 0 50px #f7931a, inset 0 0 25px rgba(247, 147, 26, 0.5); }
-    100% { box-shadow: 0 0 20px #f7931a, inset 0 0 10px rgba(247, 147, 26, 0.2); }
+    0% { box-shadow: 0 0 15px rgba(247, 147, 26, 0.3), inset 0 0 10px rgba(247, 147, 26, 0.1); }
+    50% { box-shadow: 0 0 35px rgba(247, 147, 26, 0.6), inset 0 0 20px rgba(247, 147, 26, 0.2); }
+    100% { box-shadow: 0 0 15px rgba(247, 147, 26, 0.3), inset 0 0 10px rgba(247, 147, 26, 0.1); }
 }
 
 .btc-card:hover {
-    transform: translateY(-8px) scale(1.02) !important;
-    box-shadow: 0 0 70px #f7931a, inset 0 0 35px rgba(247, 147, 26, 0.7) !important;
+    transform: translateY(-6px) scale(1.01) !important;
+    box-shadow: 0 0 50px rgba(247, 147, 26, 0.7), inset 0 0 25px rgba(247, 147, 26, 0.3) !important;
     border-color: #ffaa33 !important;
 }
 
-/* Ethereum Card */
+/* ========== ETHEREUM CARD ========== */
 .eth-card {
     border: 2px solid #627eea !important;
-    background: linear-gradient(135deg, rgba(98, 126, 234, 0.3), rgba(98, 126, 234, 0.1)) !important;
-    box-shadow: 0 0 40px #627eea, inset 0 0 20px rgba(98, 126, 234, 0.3) !important;
+    background: linear-gradient(135deg, rgba(98, 126, 234, 0.15), rgba(98, 126, 234, 0.05)) !important;
+    box-shadow: 0 0 25px rgba(98, 126, 234, 0.4), inset 0 0 15px rgba(98, 126, 234, 0.1) !important;
     transition: all 0.3s ease !important;
-    animation: ethGlow 1.5s ease-in-out infinite !important;
+    animation: ethGlow 2s ease-in-out infinite !important;
 }
 
 @keyframes ethGlow {
-    0% { box-shadow: 0 0 20px #627eea, inset 0 0 10px rgba(98, 126, 234, 0.2); }
-    50% { box-shadow: 0 0 50px #627eea, inset 0 0 25px rgba(98, 126, 234, 0.5); }
-    100% { box-shadow: 0 0 20px #627eea, inset 0 0 10px rgba(98, 126, 234, 0.2); }
+    0% { box-shadow: 0 0 15px rgba(98, 126, 234, 0.3), inset 0 0 10px rgba(98, 126, 234, 0.1); }
+    50% { box-shadow: 0 0 35px rgba(98, 126, 234, 0.6), inset 0 0 20px rgba(98, 126, 234, 0.2); }
+    100% { box-shadow: 0 0 15px rgba(98, 126, 234, 0.3), inset 0 0 10px rgba(98, 126, 234, 0.1); }
 }
 
 .eth-card:hover {
-    transform: translateY(-8px) scale(1.02) !important;
-    box-shadow: 0 0 70px #627eea, inset 0 0 35px rgba(98, 126, 234, 0.7) !important;
+    transform: translateY(-6px) scale(1.01) !important;
+    box-shadow: 0 0 50px rgba(98, 126, 234, 0.7), inset 0 0 25px rgba(98, 126, 234, 0.3) !important;
     border-color: #7b8ef0 !important;
 }
 
-/* Binance Card */
+/* ========== BINANCE CARD ========== */
 .bnb-card {
     border: 2px solid #f3ba2f !important;
-    background: linear-gradient(135deg, rgba(243, 186, 47, 0.3), rgba(243, 186, 47, 0.1)) !important;
-    box-shadow: 0 0 40px #f3ba2f, inset 0 0 20px rgba(243, 186, 47, 0.3) !important;
+    background: linear-gradient(135deg, rgba(243, 186, 47, 0.15), rgba(243, 186, 47, 0.05)) !important;
+    box-shadow: 0 0 25px rgba(243, 186, 47, 0.4), inset 0 0 15px rgba(243, 186, 47, 0.1) !important;
     transition: all 0.3s ease !important;
-    animation: bnbGlow 1.5s ease-in-out infinite !important;
+    animation: bnbGlow 2s ease-in-out infinite !important;
 }
 
 @keyframes bnbGlow {
-    0% { box-shadow: 0 0 20px #f3ba2f, inset 0 0 10px rgba(243, 186, 47, 0.2); }
-    50% { box-shadow: 0 0 50px #f3ba2f, inset 0 0 25px rgba(243, 186, 47, 0.5); }
-    100% { box-shadow: 0 0 20px #f3ba2f, inset 0 0 10px rgba(243, 186, 47, 0.2); }
+    0% { box-shadow: 0 0 15px rgba(243, 186, 47, 0.3), inset 0 0 10px rgba(243, 186, 47, 0.1); }
+    50% { box-shadow: 0 0 35px rgba(243, 186, 47, 0.6), inset 0 0 20px rgba(243, 186, 47, 0.2); }
+    100% { box-shadow: 0 0 15px rgba(243, 186, 47, 0.3), inset 0 0 10px rgba(243, 186, 47, 0.1); }
 }
 
 .bnb-card:hover {
-    transform: translateY(-8px) scale(1.02) !important;
-    box-shadow: 0 0 70px #f3ba2f, inset 0 0 35px rgba(243, 186, 47, 0.7) !important;
+    transform: translateY(-6px) scale(1.01) !important;
+    box-shadow: 0 0 50px rgba(243, 186, 47, 0.7), inset 0 0 25px rgba(243, 186, 47, 0.3) !important;
     border-color: #ffcc44 !important;
 }
 
 /* Live Badge */
 .live-badge {
     font-size: 10px;
-    background: rgba(0, 255, 136, 0.2);
+    background: rgba(0, 255, 136, 0.25);
     color: #00ff88;
     padding: 2px 8px;
     border-radius: 20px;
@@ -736,15 +756,13 @@ body {
     100% { opacity: 0.6; box-shadow: 0 0 0px #00ff88; }
 }
 
-/* ========== COLORED ACCENT LINES ON CARDS ========== */
+/* ========== COLORED ACCENT LINES ========== */
 
-/* Make all cards position relative for the line */
 .gold-card, .btc-card, .eth-card, .bnb-card {
     position: relative !important;
     overflow: hidden !important;
 }
 
-/* Colored line on the LEFT side of each card */
 .gold-card::before {
     content: '' !important;
     position: absolute !important;
@@ -792,9 +810,8 @@ body {
     border-radius: 20px 0 0 20px !important;
     box-shadow: 0 0 10px #f3ba2f !important;
 }
-/* ========== ADD THIS AT THE END OF YOUR style.css ========== */
 
-/* Updated Flash Messages - 5 seconds duration */
+/* ========== FLASH MESSAGES ========== */
 .flash-message {
     position: fixed;
     top: 20px;
@@ -802,9 +819,10 @@ body {
     padding: 12px 20px;
     border-radius: 8px;
     color: white;
-    z-index: 1000;
+    z-index: 10000;
     animation: slideIn 0.3s ease;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+    font-weight: 500;
 }
 
 .flash-success {
@@ -822,13 +840,26 @@ body {
     color: white;
 }
 
-@keyframes slideIn {
-    from {
-        transform: translateX(100%);
-        opacity: 0;
-    }
-    to {
-        transform: translateX(0);
-        opacity: 1;
-    }
+/* ========== SCROLLBAR ========== */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(10, 22, 40, 0.8);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #00d4ff, #0099ff);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #00e5ff, #00b8ff);
+}
+
+/* ========== TYPOGRAPHY ========== */
+h1, h2, h3 {
+    letter-spacing: -0.3px;
 }

@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - SmartWealth AI{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-brand">
+        <i class="fas fa-chart-line"></i>
+        <span>SmartWealth<span class="highlight">AI</span></span>
+    </div>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="{{ url_for('portfolio') }}"><i class="fas fa-briefcase"></i> Portfolio</a>
+        <a href="{{ url_for('historical') }}"><i class="fas fa-chart-line"></i> Historical</a>
+        <a href="{{ url_for('backtest') }}"><i class="fas fa-flask"></i> Backtest</a>
+        <a href="{{ url_for('feedback') }}"><i class="fas fa-comment-dots"></i> Feedback</a>
+        <a href="{{ url_for('reports') }}" class="active"><i class="fas fa-file-alt"></i> Reports</a>
+        <a href="{{ url_for('profile') }}"><i class="fas fa-user-circle"></i> Profile</a>
+        <a href="{{ url_for('help') }}"><i class="fas fa-question-circle"></i> Help</a>
+        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+    <div class="user-greeting">
+        <i class="fas fa-user-circle"></i>
+        <span>{{ username }}</span>
+    </div>
+</nav>
+
+<main class="dashboard-main">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-file-alt"></i> Reports & Exports</h1>
+        <p>Download detailed reports of your portfolio and AI analysis</p>
+    </div>
+
+    <div class="glass-card" style="padding: 20px; margin-bottom: 30px; background: rgba(0, 212, 255, 0.08); border-left: 4px solid #00d4ff;">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <i class="fas fa-download" style="font-size: 28px; color: #00d4ff;"></i>
+            <div>
+                <h3 style="margin: 0 0 5px 0; color: #00d4ff;">Generate Your Reports</h3>
+                <p style="margin: 0; color: rgba(255,255,255,0.8); font-size: 14px;">
+                    Download your portfolio data, AI suggestions, and performance metrics as PDF or Excel files.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="reports-grid">
+        
+        <div class="report-card glass-card">
+            <div class="report-icon" style="background: linear-gradient(135deg, rgba(255, 68, 68, 0.2), rgba(255, 68, 68, 0.05)); border-color: rgba(255, 68, 68, 0.3);">
+                <i class="fas fa-file-pdf" style="color: #ff4444;"></i>
+            </div>
+            <h3>Portfolio Report (PDF)</h3>
+            <p>Detailed portfolio report with holdings, current values, profit/loss, and summary.</p>
+            <div class="report-features">
+                <span><i class="fas fa-check"></i> Holdings Details</span>
+                <span><i class="fas fa-check"></i> P&L Calculations</span>
+                <span><i class="fas fa-check"></i> Summary Stats</span>
+            </div>
+            <a href="{{ url_for('download_portfolio_pdf') }}" class="btn-primary report-btn">
+                <i class="fas fa-download"></i> Download PDF
+            </a>
+        </div>
+
+        <div class="report-card glass-card">
+            <div class="report-icon" style="background: linear-gradient(135deg, rgba(0, 255, 136, 0.2), rgba(0, 255, 136, 0.05)); border-color: rgba(0, 255, 136, 0.3);">
+                <i class="fas fa-file-excel" style="color: #00ff88;"></i>
+            </div>
+            <h3>Portfolio Data (Excel)</h3>
+            <p>Editable Excel spreadsheet with all portfolio data for further analysis.</p>
+            <div class="report-features">
+                <span><i class="fas fa-check"></i> Editable Format</span>
+                <span><i class="fas fa-check"></i> All Holdings</span>
+                <span><i class="fas fa-check"></i> Formatted Cells</span>
+            </div>
+            <a href="{{ url_for('download_portfolio_excel') }}" class="btn-primary report-btn" style="background: linear-gradient(135deg, #00ff88, #00cc66);">
+                <i class="fas fa-download"></i> Download Excel
+            </a>
+        </div>
+
+        <div class="report-card glass-card">
+            <div class="report-icon" style="background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 212, 255, 0.05)); border-color: rgba(0, 212, 255, 0.3);">
+                <i class="fas fa-robot" style="color: #00d4ff;"></i>
+            </div>
+            <h3>AI Suggestions (PDF)</h3>
+            <p>Current AI investment recommendations with confidence scores.</p>
+            <div class="report-features">
+                <span><i class="fas fa-check"></i> Buy/Sell/Hold</span>
+                <span><i class="fas fa-check"></i> Confidence Scores</span>
+                <span><i class="fas fa-check"></i> RSI & Volatility</span>
+            </div>
+            <a href="{{ url_for('download_ai_suggestions_pdf') }}" class="btn-primary report-btn">
+                <i class="fas fa-download"></i> Download PDF
+            </a>
+        </div>
+
+        <div class="report-card glass-card">
+            <div class="report-icon" style="background: linear-gradient(135deg, rgba(255, 170, 0, 0.2), rgba(255, 170, 0, 0.05)); border-color: rgba(255, 170, 0, 0.3);">
+                <i class="fas fa-chart-line" style="color: #ffaa00;"></i>
+            </div>
+            <h3>Performance Report (PDF)</h3>
+            <p>Backtest results and strategy performance history.</p>
+            <div class="report-features">
+                <span><i class="fas fa-check"></i> Backtest History</span>
+                <span><i class="fas fa-check"></i> Win Rates</span>
+                <span><i class="fas fa-check"></i> Returns Analysis</span>
+            </div>
+            <a href="{{ url_for('download_performance_pdf') }}" class="btn-primary report-btn" style="background: linear-gradient(135deg, #ffaa00, #ff8800);">
+                <i class="fas fa-download"></i> Download PDF
+            </a>
+        </div>
+    </div>
+
+    <div class="glass-card" style="padding: 30px; margin-top: 30px;">
+        <h2 style="margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-history" style="color: #00d4ff;"></i> 
+            Recent Report Downloads
+        </h2>
+        
+        {% if past_reports %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid rgba(0, 212, 255, 0.2);">
+                        <th style="padding: 12px; text-align: left; color: rgba(255,255,255,0.7); font-weight: 600;">Report Type</th>
+                        <th style="padding: 12px; text-align: right; color: rgba(255,255,255,0.7); font-weight: 600;">Generated At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in past_reports %}
+                    <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+                        <td style="padding: 12px;">
+                            {% if report.report_type == 'portfolio_pdf' %}
+                                <i class="fas fa-file-pdf" style="color: #ff4444;"></i> Portfolio Report (PDF)
+                            {% elif report.report_type == 'portfolio_excel' %}
+                                <i class="fas fa-file-excel" style="color: #00ff88;"></i> Portfolio Data (Excel)
+                            {% elif report.report_type == 'ai_pdf' %}
+                                <i class="fas fa-robot" style="color: #00d4ff;"></i> AI Suggestions (PDF)
+                            {% elif report.report_type == 'performance_pdf' %}
+                                <i class="fas fa-chart-line" style="color: #ffaa00;"></i> Performance Report (PDF)
+                            {% else %}
+                                <i class="fas fa-file"></i> {{ report.report_type }}
+                            {% endif %}
+                        </td>
+                        <td style="padding: 12px; text-align: right; color: rgba(255,255,255,0.6); font-size: 13px;">
+                            <i class="fas fa-clock"></i> {{ report.generated_at.strftime('%b %d, %Y at %I:%M %p') }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 40px; color: rgba(255,255,255,0.5);">
+            <i class="fas fa-folder-open" style="font-size: 48px; margin-bottom: 15px; opacity: 0.3;"></i>
+            <p>No reports generated yet</p>
+            <p style="font-size: 12px;">Download your first report above</p>
+        </div>
+        {% endif %}
+    </div>
+</main>
+
+<style>
+    .reports-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+    
+    .report-card {
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .report-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        border: 2px solid;
+        transition: all 0.3s ease;
+    }
+    
+    .report-card:hover .report-icon {
+        transform: scale(1.05) rotate(-5deg);
+    }
+    
+    .report-card h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0;
+    }
+    
+    .report-card p {
+        font-size: 13px;
+        color: rgba(255,255,255,0.7);
+        line-height: 1.5;
+        margin: 0;
+        flex-grow: 1;
+    }
+    
+    .report-features {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 15px;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        margin: 5px 0;
+    }
+    
+    .report-features span {
+        font-size: 12px;
+        color: rgba(255,255,255,0.8);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .report-features i {
+        color: #00ff88;
+        font-size: 11px;
+    }
+    
+    .report-btn {
+        width: 100%;
+        padding: 12px 20px;
+        font-size: 14px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border-radius: 10px;
+    }
+    
+    .report-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0, 212, 255, 0.3);
+    }
+    
+    @media (max-width: 768px) {
+        .reports-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}

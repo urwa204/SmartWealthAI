@@ -4,270 +4,27 @@
 
 {% block content %}
 <style>
-/* ==================== SUPER ANIMATED PREMIUM BACKGROUND ==================== */
+/* ==================== PROFESSIONAL DARK THEME ==================== */
 body {
-    background: #050814;
+    background: linear-gradient(135deg, #050813 0%, #0a0f24 50%, #060a1a 100%);
     position: relative;
     overflow-x: hidden;
 }
 
-/* Animated Gradient Orbs with Glow */
-.orb {
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(100px);
-    z-index: -2;
-    pointer-events: none;
-    animation: orbFloat 12s ease-in-out infinite;
-}
-
-.orb-1 {
-    width: 600px;
-    height: 600px;
-    background: radial-gradient(circle, #00d4ff, #0066ff);
-    top: -200px;
-    left: -200px;
-    opacity: 0.2;
-    animation-delay: 0s;
-}
-
-.orb-2 {
-    width: 700px;
-    height: 700px;
-    background: radial-gradient(circle, #ffd700, #ff8c00);
-    bottom: -250px;
-    right: -250px;
-    opacity: 0.15;
-    animation-delay: -4s;
-}
-
-.orb-3 {
-    width: 500px;
-    height: 500px;
-    background: radial-gradient(circle, #f7931a, #ff0066);
-    top: 40%;
-    left: 20%;
-    opacity: 0.12;
-    animation-delay: -8s;
-}
-
-.orb-4 {
-    width: 450px;
-    height: 450px;
-    background: radial-gradient(circle, #627eea, #00d4ff);
-    bottom: 20%;
-    right: 10%;
-    opacity: 0.18;
-    animation-delay: -12s;
-}
-
-.orb-5 {
-    width: 400px;
-    height: 400px;
-    background: radial-gradient(circle, #a855f7, #ec4899);
-    top: 60%;
-    left: 60%;
-    opacity: 0.1;
-    animation-delay: -6s;
-}
-
-@keyframes orbFloat {
-    0%, 100% {
-        transform: translate(0, 0) scale(1);
-    }
-    25% {
-        transform: translate(80px, -60px) scale(1.15);
-    }
-    50% {
-        transform: translate(-50px, 80px) scale(0.9);
-    }
-    75% {
-        transform: translate(60px, 50px) scale(1.05);
-    }
-}
-
-/* Animated Moving Lines */
-.moving-lines {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-    pointer-events: none;
-}
-
-.moving-line {
-    position: absolute;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.4), rgba(0,212,255,0.8), rgba(0,212,255,0.4), transparent);
-    animation: lineMove 6s linear infinite;
-}
-
-.line-1 { top: 15%; width: 100%; animation-delay: 0s; animation-duration: 8s; }
-.line-2 { top: 30%; width: 80%; animation-delay: -2s; animation-duration: 10s; opacity: 0.6; }
-.line-3 { top: 45%; width: 60%; animation-delay: -4s; animation-duration: 7s; opacity: 0.4; }
-.line-4 { top: 60%; width: 90%; animation-delay: -1s; animation-duration: 9s; opacity: 0.5; }
-.line-5 { top: 75%; width: 70%; animation-delay: -5s; animation-duration: 11s; opacity: 0.3; }
-.line-6 { top: 90%; width: 100%; animation-delay: -3s; animation-duration: 6s; }
-
-@keyframes lineMove {
-    0% { transform: translateX(-100%); opacity: 0; }
-    20% { opacity: 0.8; }
-    80% { opacity: 0.8; }
-    100% { transform: translateX(100%); opacity: 0; }
-}
-
-/* Animated Particles */
-.particles {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-    pointer-events: none;
-}
-
-.particle {
-    position: absolute;
-    background: rgba(0,212,255,0.4);
-    border-radius: 50%;
-    animation: particleFloat 4s ease-in-out infinite;
-}
-
-@keyframes particleFloat {
-    0% {
-        transform: translateY(0) scale(1);
-        opacity: 0;
-    }
-    20% {
-        opacity: 0.6;
-    }
-    80% {
-        opacity: 0.6;
-    }
-    100% {
-        transform: translateY(-100px) scale(0);
-        opacity: 0;
-    }
-}
-
-/* Animated Glow Rings */
-.glow-ring {
-    position: fixed;
-    border-radius: 50%;
-    border: 1px solid rgba(0,212,255,0.15);
-    z-index: -1;
-    pointer-events: none;
-    animation: ringPulse 4s ease-in-out infinite;
-}
-
-.ring-1 {
-    width: 300px;
-    height: 300px;
-    top: 20%;
-    left: 10%;
-    animation-delay: 0s;
-}
-
-.ring-2 {
-    width: 500px;
-    height: 500px;
-    bottom: 15%;
-    right: 5%;
-    animation-delay: -1.5s;
-    animation-duration: 5s;
-}
-
-.ring-3 {
-    width: 400px;
-    height: 400px;
-    top: 50%;
-    left: 50%;
-    animation-delay: -3s;
-    animation-duration: 6s;
-    transform: translate(-50%, -50%);
-}
-
-@keyframes ringPulse {
-    0% {
-        transform: scale(0.8);
-        opacity: 0;
-        border-color: rgba(0,212,255,0.1);
-    }
-    50% {
-        transform: scale(1);
-        opacity: 0.5;
-        border-color: rgba(0,212,255,0.4);
-    }
-    100% {
-        transform: scale(1.2);
-        opacity: 0;
-        border-color: rgba(0,212,255,0);
-    }
-}
-
-/* Animated Background Gradient Flow */
-body::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(125deg, 
-        rgba(0,212,255,0.05) 0%,
-        rgba(255,215,0,0.03) 25%,
-        rgba(247,147,26,0.04) 50%,
-        rgba(98,126,234,0.05) 75%,
-        rgba(0,212,255,0.03) 100%);
-    background-size: 300% 300%;
-    z-index: -2;
-    animation: bgFlow 10s ease infinite;
-}
-
-@keyframes bgFlow {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-
-/* Star Field Effect */
-.star-field {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-    pointer-events: none;
-}
-
-.star {
-    position: absolute;
-    background: white;
-    border-radius: 50%;
-    animation: starTwinkle 3s ease-in-out infinite;
-}
-
-@keyframes starTwinkle {
-    0%, 100% { opacity: 0.1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(1.2); }
-}
-
-/* Glass Card - Premium */
+/* Glass Card - Premium Dark */
 .glass-card {
-    background: rgba(5, 8, 20, 0.55) !important;
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(0, 212, 255, 0.1);
+    background: rgba(15, 22, 45, 0.6) !important;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(0, 212, 255, 0.15);
     transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 }
 
 .glass-card:hover {
     transform: translateY(-3px);
     border-color: rgba(0, 212, 255, 0.35);
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4), 0 0 30px rgba(0,212,255,0.1);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 212, 255, 0.1);
 }
 
 /* Premium Buttons */
@@ -323,16 +80,16 @@ body::before {
 /* Period Buttons */
 .period-btn {
     background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.08);
+    border: 1px solid rgba(0, 212, 255, 0.2);
     border-radius: 6px;
-    color: rgba(255,255,255,0.6);
+    color: rgba(255,255,255,0.7);
     cursor: pointer;
     transition: all 0.25s ease;
 }
 
 .period-btn:hover {
     background: rgba(0, 212, 255, 0.15);
-    border-color: rgba(0, 212, 255, 0.4);
+    border-color: rgba(0, 212, 255, 0.5);
     color: white;
     transform: translateY(-1px);
 }
@@ -426,16 +183,16 @@ body::before {
 .tech-card {
     text-align: center;
     padding: 16px;
-    background: rgba(255,255,255,0.02);
+    background: rgba(0, 0, 0, 0.2);
     border-radius: 12px;
     transition: all 0.3s ease;
-    border: 1px solid rgba(255,255,255,0.04);
+    border: 1px solid rgba(0, 212, 255, 0.1);
 }
 
 .tech-card:hover {
     background: rgba(0,212,255,0.05);
     transform: translateY(-2px);
-    border-color: rgba(0,212,255,0.2);
+    border-color: rgba(0,212,255,0.3);
 }
 
 .tech-value {
@@ -446,7 +203,7 @@ body::before {
 
 .trend-analysis {
     padding: 14px 18px;
-    background: rgba(0, 212, 255, 0.04);
+    background: rgba(0, 212, 255, 0.08);
     border-radius: 10px;
     border-left: 3px solid #00d4ff;
 }
@@ -460,22 +217,22 @@ body::before {
 .stats-table th {
     padding: 12px 10px;
     text-align: left;
-    color: rgba(255,255,255,0.4);
+    color: rgba(255,255,255,0.5);
     font-weight: 500;
     font-size: 11px;
     letter-spacing: 0.5px;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(0, 212, 255, 0.15);
 }
 
 .stats-table td {
     padding: 12px 10px;
-    border-bottom: 1px solid rgba(255,255,255,0.03);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
     font-size: 13px;
     transition: background 0.2s;
 }
 
 .stats-table tr:hover td {
-    background: rgba(0, 212, 255, 0.04);
+    background: rgba(0, 212, 255, 0.05);
 }
 
 /* Skeleton Loader */
@@ -516,10 +273,6 @@ body::before {
     animation: fadeIn 0.5s ease-out;
 }
 
-/* Card Stagger */
-#technical-card { animation-delay: 0.05s; }
-#stats-card { animation-delay: 0.1s; }
-
 /* Responsive */
 @media (max-width: 768px) {
     .tech-value { font-size: 18px; }
@@ -530,17 +283,17 @@ body::before {
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-    background: rgba(255,255,255,0.03);
+    background: rgba(15, 22, 45, 0.6);
     border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: linear-gradient(135deg, #00d4ff, #ffd700);
+    background: linear-gradient(135deg, #00d4ff, #0099ff);
     border-radius: 3px;
 }
 
@@ -548,30 +301,6 @@ body::before {
     background: linear-gradient(135deg, #ffd700, #f7931a);
 }
 </style>
-
-<!-- ==================== SUPER ANIMATED BACKGROUND ELEMENTS ==================== -->
-<div class="orb orb-1"></div>
-<div class="orb orb-2"></div>
-<div class="orb orb-3"></div>
-<div class="orb orb-4"></div>
-<div class="orb orb-5"></div>
-
-<div class="moving-lines">
-    <div class="moving-line line-1"></div>
-    <div class="moving-line line-2"></div>
-    <div class="moving-line line-3"></div>
-    <div class="moving-line line-4"></div>
-    <div class="moving-line line-5"></div>
-    <div class="moving-line line-6"></div>
-</div>
-
-<div class="particles" id="particles"></div>
-
-<div class="glow-ring ring-1"></div>
-<div class="glow-ring ring-2"></div>
-<div class="glow-ring ring-3"></div>
-
-<div class="star-field" id="starField"></div>
 
 <nav class="navbar">
     <div class="nav-brand">
@@ -582,6 +311,8 @@ body::before {
         <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
         <a href="{{ url_for('portfolio') }}"><i class="fas fa-briefcase"></i> Portfolio</a>
         <a href="{{ url_for('historical') }}" class="active"><i class="fas fa-chart-line"></i> Historical</a>
+        `<a href="{{ url_for('backtest') }}"><i class="fas fa-flask"></i> Backtest</a>`n        <a href="{{ url_for('feedback') }}"><i class="fas fa-comment-dots"></i> Feedback</a>
+        <a href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i> Reports</a>
         <a href="{{ url_for('profile') }}"><i class="fas fa-user-circle"></i> Profile</a>
         <a href="{{ url_for('help') }}"><i class="fas fa-question-circle"></i> Help</a>
         <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
@@ -665,39 +396,6 @@ body::before {
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
-    // Create particles
-    function createParticles() {
-        const container = document.getElementById('particles');
-        for (let i = 0; i < 60; i++) {
-            const particle = document.createElement('div');
-            particle.className = 'particle';
-            particle.style.width = Math.random() * 4 + 2 + 'px';
-            particle.style.height = particle.style.width;
-            particle.style.left = Math.random() * 100 + '%';
-            particle.style.top = Math.random() * 100 + '%';
-            particle.style.animationDelay = Math.random() * 5 + 's';
-            particle.style.animationDuration = Math.random() * 5 + 3 + 's';
-            particle.style.background = `rgba(0, 212, 255, ${Math.random() * 0.5 + 0.2})`;
-            container.appendChild(particle);
-        }
-    }
-    
-    // Create stars
-    function createStars() {
-        const container = document.getElementById('starField');
-        for (let i = 0; i < 100; i++) {
-            const star = document.createElement('div');
-            star.className = 'star';
-            star.style.width = Math.random() * 2 + 1 + 'px';
-            star.style.height = star.style.width;
-            star.style.left = Math.random() * 100 + '%';
-            star.style.top = Math.random() * 100 + '%';
-            star.style.animationDelay = Math.random() * 5 + 's';
-            star.style.animationDuration = Math.random() * 4 + 2 + 's';
-            container.appendChild(star);
-        }
-    }
-    
     let currentChart = null;
     let currentAsset = 'GOLD';
     let currentPeriod = 30;
@@ -740,10 +438,8 @@ body::before {
         if (currentChart) currentChart.destroy();
         
         const isUp = prices[prices.length - 1] >= prices[0];
-        // Red if down, Green if up
         const lineColor = isUp ? '#00ff88' : '#ff3333';
         
-        // Gradient for area fill (matching line color)
         const gradient = ctx.createLinearGradient(0, 0, 0, 380);
         if (isUp) {
             gradient.addColorStop(0, 'rgba(0, 255, 136, 0.25)');
@@ -767,23 +463,16 @@ body::before {
                     tension: 0.3,
                     pointRadius: 0,
                     pointHoverRadius: 0,
-                    animation: {
-                        duration: 2000,
-                        easing: 'easeOutCubic'
-                    }
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: true,
-                interaction: {
-                    mode: 'index',
-                    intersect: false,
-                },
+                interaction: { mode: 'index', intersect: false },
                 plugins: {
                     legend: { 
                         labels: { 
-                            color: 'rgba(255,255,255,0.6)', 
+                            color: 'rgba(255,255,255,0.7)', 
                             font: { size: 11, weight: '500' },
                             usePointStyle: true,
                             pointStyle: 'line'
@@ -806,43 +495,19 @@ body::before {
                 },
                 scales: {
                     x: { 
-                        ticks: { color: 'rgba(255,255,255,0.4)', maxRotation: 45, font: { size: 11 } }, 
-                        grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
-                        title: {
-                            display: true,
-                            text: 'Date',
-                            color: 'rgba(255,255,255,0.4)',
-                            font: { size: 11 }
-                        },
-                        animation: {
-                            duration: 800,
-                            easing: 'easeOutQuad'
-                        }
+                        ticks: { color: 'rgba(255,255,255,0.5)', maxRotation: 45, font: { size: 11 } }, 
+                        grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false }
                     },
                     y: { 
                         ticks: { 
-                            color: 'rgba(255,255,255,0.4)', 
+                            color: 'rgba(255,255,255,0.5)', 
                             callback: function(v) { 
                                 return '$' + v.toLocaleString(); 
                             },
                             font: { size: 11 }
                         }, 
-                        grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
-                        title: {
-                            display: true,
-                            text: 'Price (USD)',
-                            color: 'rgba(255,255,255,0.4)',
-                            font: { size: 11 }
-                        },
-                        animation: {
-                            duration: 800,
-                            easing: 'easeOutQuad'
-                        }
+                        grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false }
                     }
-                },
-                animation: {
-                    duration: 2000,
-                    easing: 'easeOutCubic'
                 }
             }
         });
@@ -888,8 +553,6 @@ body::before {
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-        createParticles();
-        createStars();
         loadChart('GOLD');
     });
 </script>

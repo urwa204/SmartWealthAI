@@ -30,6 +30,13 @@
             </button>
         </form>
         
+        <!-- FORGOT PASSWORD LINK -->
+        <div class="forgot-password-container">
+            <a href="#" onclick="showForgotAlert(); return false;" class="forgot-link">
+                <i class="fas fa-key"></i> Forgot Password?
+            </a>
+        </div>
+        
         <div class="auth-footer">
             <p>Don't have an account? <a href="{{ url_for('register') }}">Create Account</a></p>
         </div>
@@ -118,6 +125,34 @@
 .btn-primary:hover {
     transform: translateY(-2px);
 }
+
+/* FORGOT PASSWORD STYLES */
+.forgot-password-container {
+    text-align: right;
+    margin-top: 15px;
+    margin-bottom: 10px;
+}
+
+.forgot-link {
+    color: #6366f1;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.forgot-link:hover {
+    color: #06b6d4;
+    text-decoration: underline;
+}
+
+.forgot-link i {
+    font-size: 12px;
+}
+
 .auth-footer {
     text-align: center;
     margin-top: 24px;
@@ -128,4 +163,10 @@
     text-decoration: none;
 }
 </style>
+
+<script>
+function showForgotAlert() {
+    alert('Password Reset Feature\n\nThis feature will be available soon.\n\nFor now, please contact support:\n📧 support@smartwealthai.com');
+}
+</script>
 {% endblock %}
