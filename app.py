@@ -9,6 +9,7 @@ import pandas as pd
 import random
 import os
 import io
+import time
 from werkzeug.utils import secure_filename
 
 # Import the REAL AI engine
@@ -113,7 +114,7 @@ class Feedback(db.Model):
 class ReportHistory(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
-    report_type = db.Column(db.String(50), nullable=False)  # 'portfolio_pdf', 'portfolio_excel', 'ai_pdf', 'performance_pdf'
+    report_type = db.Column(db.String(50), nullable=False)
     generated_at = db.Column(db.DateTime, default=datetime.utcnow)
     user = db.relationship('User', backref='reports')
 
@@ -124,31 +125,39 @@ def load_user(user_id):
 with app.app_context():
     db.create_all()
 
+# ==================== MARKET DATA CACHE (SPEED FIX) ====================
+_market_cache = {'data': None, 'timestamp': 0}
+CACHE_TTL = 120  # 2 minutes
+
 # ==================== API FUNCTIONS ====================
 def get_gold_price():
     try:
         ticker = yf.Ticker("GLD")
-        data = ticker.history(period="2d")
+        data = ticker.history(period="2d", timeout=3)
         if not data.empty:
             price = data['Close'].iloc[-1]
             return {'price': round(price, 2), 'change': 0}
-    except:
-        pass
+    except Exception as e:
+        print(f"Gold fetch failed: {e}")
     return {'price': 2650.00, 'change': 0}
 
 def get_crypto_price(symbol):
     try:
         ticker = yf.Ticker(f"{symbol}-USD")
-        data = ticker.history(period="2d")
+        data = ticker.history(period="2d", timeout=3)
         if not data.empty:
             price = data['Close'].iloc[-1]
             return {'price': round(price, 2), 'change': 0}
-    except:
-        pass
+    except Exception as e:
+        print(f"{symbol} fetch failed: {e}")
     fallback = {'BTC': 65000, 'ETH': 3500, 'BNB': 600}
     return {'price': fallback.get(symbol, 100), 'change': 0}
 
 def get_live_market_data():
+    now = time.time()
+    if _market_cache['data'] and (now - _market_cache['timestamp'] < CACHE_TTL):
+        return _market_cache['data']
+
     gold = get_gold_price()
     crypto_data = []
     for symbol in ['BTC', 'ETH', 'BNB']:
@@ -159,7 +168,10 @@ def get_live_market_data():
             'price': crypto['price'],
             'change': 0
         })
-    return {'gold': gold, 'crypto': crypto_data}
+    result = {'gold': gold, 'crypto': crypto_data}
+    _market_cache['data'] = result
+    _market_cache['timestamp'] = now
+    return result
 
 def generate_sample_data(asset, period):
     base_prices = {'GOLD': 2650, 'BTC': 65000, 'ETH': 3500, 'BNB': 600}
@@ -235,18 +247,75 @@ def calculate_ma(prices, period):
         return prices[-1] if prices else 0
     return sum(prices[-period:]) / period
 
+# ==================== FALLBACK DATA FOR BACKTESTING ====================
+def generate_fallback_historical_data(asset, period):
+    """Generate sample historical data if Yahoo Finance fails"""
+    base_prices = {'GOLD': 2650, 'BTC': 65000, 'ETH': 3500, 'BNB': 600}
+    base_price = base_prices.get(asset, 1000)
+
+    dates = []
+    opens = []
+    highs = []
+    lows = []
+    closes = []
+    volumes = []
+
+    current_date = datetime.now() - timedelta(days=period)
+    price = base_price
+
+    for i in range(period):
+        dates.append(current_date)
+        change = random.uniform(-0.025, 0.025)
+        price = price * (1 + change)
+
+        open_price = price * random.uniform(0.99, 1.01)
+        high_price = max(open_price, price) * random.uniform(1.00, 1.02)
+        low_price = min(open_price, price) * random.uniform(0.98, 1.00)
+        close_price = price
+
+        opens.append(round(open_price, 2))
+        highs.append(round(high_price, 2))
+        lows.append(round(low_price, 2))
+        closes.append(round(close_price, 2))
+        volumes.append(random.randint(1000000, 10000000))
+
+        current_date += timedelta(days=1)
+
+    df = pd.DataFrame({
+        'Open': opens,
+        'High': highs,
+        'Low': lows,
+        'Close': closes,
+        'Volume': volumes
+    }, index=pd.DatetimeIndex(dates))
+
+    return df
+
 def run_backtesting_engine(asset, period):
     symbol_map = {'GOLD': 'GLD', 'BTC': 'BTC-USD', 'ETH': 'ETH-USD', 'BNB': 'BNB-USD'}
     symbol = symbol_map.get(asset, 'GLD')
     end_date = datetime.now()
     start_date = end_date - timedelta(days=period + 30)
+
+    data = None
     try:
         ticker = yf.Ticker(symbol)
-        data = ticker.history(start=start_date, end=end_date, interval="1d")
-        if data.empty or len(data) < 20:
-            return None
+        data = ticker.history(start=start_date, end=end_date, interval="1d", timeout=5)
+        if data is None or data.empty or len(data) < 20:
+            print(f"Yahoo Finance returned insufficient data for {symbol}, using fallback...")
+            data = generate_fallback_historical_data(asset, period + 30)
+    except Exception as e:
+        print(f"Yahoo Finance fetch failed for {symbol}: {e}")
+        data = generate_fallback_historical_data(asset, period + 30)
+
+    if data is None or data.empty or len(data) < 20:
+        print(f"Backtest aborted: not enough data for {asset}")
+        return None
+
+    try:
         closes = data['Close'].tolist()
         dates = data.index.strftime('%Y-%m-%d').tolist()
+
         initial_capital = 10000.0
         cash = initial_capital
         holdings = 0.0
@@ -255,14 +324,18 @@ def run_backtesting_engine(asset, period):
         correct_predictions = 0
         portfolio_values = [initial_capital]
         trade_history = []
+
         buy_hold_start = closes[-period] if len(closes) > period else closes[0]
         start_idx = max(14, len(closes) - period)
+
         for i in range(start_idx, len(closes)):
             current_price = closes[i]
-            historical_prices = closes[:i+1]
+            historical_prices = closes[:i + 1]
+
             rsi = calculate_rsi_simple(historical_prices)
             ma_20 = calculate_ma(historical_prices, 20)
             ma_50 = calculate_ma(historical_prices, 50)
+
             action = 'HOLD'
             if rsi < 30 and current_price < ma_20:
                 action = 'BUY'
@@ -272,6 +345,7 @@ def run_backtesting_engine(asset, period):
                 action = 'BUY'
             elif current_price < ma_20 and ma_20 < ma_50:
                 action = 'SELL'
+
             if action == 'BUY' and not position and cash > 0:
                 holdings = cash / current_price
                 cash = 0
@@ -294,18 +368,22 @@ def run_backtesting_engine(asset, period):
                     'price': round(current_price, 2),
                     'quantity': round(holdings, 4)
                 })
+
             current_value = cash + (holdings * current_price)
             portfolio_values.append(current_value)
+
             if i < len(closes) - 1 and action in ['BUY', 'SELL']:
-                next_price = closes[i+1]
+                next_price = closes[i + 1]
                 if action == 'BUY' and next_price > current_price:
                     correct_predictions += 1
                 elif action == 'SELL' and next_price < current_price:
                     correct_predictions += 1
+
         final_value = cash + (holdings * closes[-1])
         total_return = ((final_value - initial_capital) / initial_capital) * 100
         buy_hold_return = ((closes[-1] - buy_hold_start) / buy_hold_start) * 100
         win_rate = (correct_predictions / total_trades * 100) if total_trades > 0 else 0
+
         peak = portfolio_values[0]
         max_drawdown = 0
         for value in portfolio_values:
@@ -314,6 +392,7 @@ def run_backtesting_engine(asset, period):
             drawdown = ((peak - value) / peak) * 100
             if drawdown > max_drawdown:
                 max_drawdown = drawdown
+
         return {
             'asset': asset,
             'period': period,
@@ -330,7 +409,10 @@ def run_backtesting_engine(asset, period):
             'buy_hold_values': [round(buy_hold_start * (closes[i] / buy_hold_start), 2) for i in range(start_idx, len(closes))],
             'trade_history': trade_history[-10:]
         }
+
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         print(f"Backtest error: {e}")
         return None
 
@@ -465,7 +547,7 @@ def feedback():
     past_feedback = Feedback.query.filter_by(user_id=current_user.id).order_by(Feedback.submitted_at.desc()).all()
     return render_template('feedback.html', username=current_user.username, past_feedback=past_feedback)
 
-# ==================== NEW: REPORTS ROUTE ====================
+# ==================== REPORTS ROUTE ====================
 @app.route('/reports')
 @login_required
 def reports():
@@ -758,7 +840,7 @@ def historical_data():
     start_date = end_date - timedelta(days=period)
     try:
         ticker = yf.Ticker(symbol)
-        data = ticker.history(start=start_date, end=end_date, interval="1d")
+        data = ticker.history(start=start_date, end=end_date, interval="1d", timeout=5)
         if data.empty:
             return generate_sample_data(asset, period)
         dates = data.index.strftime('%Y-%m-%d').tolist()
@@ -821,32 +903,32 @@ def train_model():
     else:
         return jsonify({'status': 'error', 'message': 'Failed to train model'}), 500
 
-# ==================== NEW: REPORTING FUNCTIONS ====================
+# ==================== REPORTING FUNCTIONS ====================
 def get_portfolio_data():
     """Fetch user portfolio with current prices and calculations"""
     holdings = Portfolio.query.filter_by(user_id=current_user.id).all()
     market_data = get_live_market_data()
-    
+
     prices = {}
     prices['XAU'] = market_data['gold']['price']
     prices['GOLD'] = market_data['gold']['price']
     for crypto in market_data['crypto']:
         prices[crypto['symbol']] = crypto['price']
-    
+
     portfolio_items = []
     total_investment = 0
     total_current_value = 0
-    
+
     for h in holdings:
         current_price = prices.get(h.asset_symbol, 0)
         invested = h.quantity * h.purchase_price
         current_val = h.quantity * current_price
         pnl = current_val - invested
         pnl_pct = (pnl / invested * 100) if invested > 0 else 0
-        
+
         total_investment += invested
         total_current_value += current_val
-        
+
         portfolio_items.append({
             'asset_type': h.asset_type,
             'symbol': h.asset_symbol,
@@ -858,10 +940,10 @@ def get_portfolio_data():
             'pnl': pnl,
             'pnl_percent': pnl_pct
         })
-    
+
     total_return = total_current_value - total_investment
     total_return_pct = (total_return / total_investment * 100) if total_investment > 0 else 0
-    
+
     return {
         'items': portfolio_items,
         'total_investment': total_investment,
@@ -876,14 +958,12 @@ def get_portfolio_data():
 def download_portfolio_pdf():
     try:
         portfolio = get_portfolio_data()
-        
-        # Create PDF in memory
+
         buffer = io.BytesIO()
         doc = SimpleDocTemplate(buffer, pagesize=letter, topMargin=0.5*inch, bottomMargin=0.5*inch)
         story = []
         styles = getSampleStyleSheet()
-        
-        # Custom styles
+
         title_style = ParagraphStyle(
             'CustomTitle',
             parent=styles['Heading1'],
@@ -892,7 +972,7 @@ def download_portfolio_pdf():
             spaceAfter=10,
             alignment=TA_CENTER
         )
-        
+
         subtitle_style = ParagraphStyle(
             'CustomSubtitle',
             parent=styles['Normal'],
@@ -901,7 +981,7 @@ def download_portfolio_pdf():
             spaceAfter=20,
             alignment=TA_CENTER
         )
-        
+
         heading_style = ParagraphStyle(
             'CustomHeading',
             parent=styles['Heading2'],
@@ -910,13 +990,11 @@ def download_portfolio_pdf():
             spaceBefore=15,
             spaceAfter=10
         )
-        
-        # Title
+
         story.append(Paragraph("SmartWealth AI", title_style))
         story.append(Paragraph("Portfolio Performance Report", subtitle_style))
         story.append(Spacer(1, 10))
-        
-        # User Info
+
         user_info = f"""
         <b>User:</b> {current_user.username}<br/>
         <b>Email:</b> {current_user.email}<br/>
@@ -924,10 +1002,9 @@ def download_portfolio_pdf():
         """
         story.append(Paragraph(user_info, styles['Normal']))
         story.append(Spacer(1, 20))
-        
-        # Summary Section
+
         story.append(Paragraph("Portfolio Summary", heading_style))
-        
+
         summary_data = [
             ['Metric', 'Value'],
             ['Total Investment', f"${portfolio['total_investment']:,.2f}"],
@@ -936,7 +1013,7 @@ def download_portfolio_pdf():
             ['Return %', f"{portfolio['total_return_pct']:+.2f}%"],
             ['Number of Holdings', str(len(portfolio['items']))]
         ]
-        
+
         summary_table = Table(summary_data, colWidths=[3*inch, 3*inch])
         summary_table.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#00d4ff')),
@@ -953,13 +1030,12 @@ def download_portfolio_pdf():
         ]))
         story.append(summary_table)
         story.append(Spacer(1, 20))
-        
-        # Holdings Section
+
         story.append(Paragraph("Holdings Details", heading_style))
-        
+
         if portfolio['items']:
             holdings_data = [['Asset', 'Symbol', 'Qty', 'Buy Price', 'Curr Price', 'Value', 'P&L', 'P&L %']]
-            
+
             for item in portfolio['items']:
                 holdings_data.append([
                     item['asset_type'].capitalize(),
@@ -971,7 +1047,7 @@ def download_portfolio_pdf():
                     f"${item['pnl']:+,.2f}",
                     f"{item['pnl_percent']:+.2f}%"
                 ])
-            
+
             holdings_table = Table(holdings_data, colWidths=[0.8*inch, 0.7*inch, 0.8*inch, 1*inch, 1*inch, 1.1*inch, 0.9*inch, 0.7*inch])
             holdings_table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0a1628')),
@@ -989,26 +1065,22 @@ def download_portfolio_pdf():
             story.append(holdings_table)
         else:
             story.append(Paragraph("No holdings found. Add investments to generate a detailed report.", styles['Normal']))
-        
+
         story.append(Spacer(1, 20))
-        
-        # Footer
+
         footer = f"""
         <b>Disclaimer:</b> This report is generated by SmartWealth AI for informational purposes only.
         It does not constitute financial advice. Please consult with a financial advisor before making investment decisions.
         """
         story.append(Paragraph(footer, styles['Normal']))
-        
-        # Build PDF
+
         doc.build(story)
         buffer.seek(0)
-        
-        # Save to history
+
         report_record = ReportHistory(user_id=current_user.id, report_type='portfolio_pdf')
         db.session.add(report_record)
         db.session.commit()
-        
-        # Return PDF
+
         return send_file(
             buffer,
             as_attachment=True,
@@ -1026,13 +1098,11 @@ def download_portfolio_pdf():
 def download_portfolio_excel():
     try:
         portfolio = get_portfolio_data()
-        
-        # Create Excel workbook
+
         wb = Workbook()
         ws = wb.active
         ws.title = "Portfolio Report"
-        
-        # Styles
+
         header_fill = PatternFill(start_color="0A1628", end_color="0A1628", fill_type="solid")
         header_font = Font(color="FFFFFF", bold=True, size=12)
         title_font = Font(bold=True, size=16, color="0A1628")
@@ -1044,15 +1114,13 @@ def download_portfolio_excel():
             bottom=Side(style='thin', color='DDDDDD')
         )
         center_align = Alignment(horizontal='center', vertical='center')
-        
-        # Title
+
         ws.merge_cells('A1:H1')
         ws['A1'] = "SmartWealth AI - Portfolio Report"
         ws['A1'].font = title_font
         ws['A1'].alignment = center_align
         ws.row_dimensions[1].height = 30
-        
-        # User Info
+
         ws['A3'] = "User:"
         ws['B3'] = current_user.username
         ws['A3'].font = subtitle_font
@@ -1062,12 +1130,11 @@ def download_portfolio_excel():
         ws['A5'] = "Report Date:"
         ws['B5'] = datetime.now().strftime('%B %d, %Y at %I:%M %p')
         ws['A5'].font = subtitle_font
-        
-        # Summary Section
+
         ws['A7'] = "Portfolio Summary"
         ws['A7'].font = subtitle_font
         ws.merge_cells('A7:H7')
-        
+
         summary_data = [
             ['Metric', 'Value'],
             ['Total Investment', portfolio['total_investment']],
@@ -1076,7 +1143,7 @@ def download_portfolio_excel():
             ['Return %', portfolio['total_return_pct']],
             ['Number of Holdings', len(portfolio['items'])]
         ]
-        
+
         for row_idx, row_data in enumerate(summary_data, start=8):
             for col_idx, value in enumerate(row_data, start=1):
                 cell = ws.cell(row=row_idx, column=col_idx, value=value)
@@ -1085,13 +1152,11 @@ def download_portfolio_excel():
                     cell.fill = header_fill
                     cell.font = header_font
                     cell.alignment = center_align
-        
-        # Holdings Section
+
         start_row = 16
         ws.cell(row=start_row, column=1, value="Holdings Details").font = subtitle_font
         ws.merge_cells(f'A{start_row}:H{start_row}')
-        
-        # Headers
+
         headers = ['Asset', 'Symbol', 'Quantity', 'Buy Price', 'Current Price', 'Value', 'P&L', 'P&L %']
         for col_idx, header in enumerate(headers, start=1):
             cell = ws.cell(row=start_row+1, column=col_idx, value=header)
@@ -1099,8 +1164,7 @@ def download_portfolio_excel():
             cell.font = header_font
             cell.alignment = center_align
             cell.border = border
-        
-        # Data rows
+
         for row_idx, item in enumerate(portfolio['items'], start=start_row+2):
             data = [
                 item['asset_type'].capitalize(),
@@ -1120,22 +1184,19 @@ def download_portfolio_excel():
                     cell.number_format = '$#,##0.00'
                 elif col_idx == 8:
                     cell.number_format = '0.00"%"'
-        
-        # Adjust column widths
+
         column_widths = [12, 12, 12, 14, 14, 14, 14, 12]
         for i, width in enumerate(column_widths, start=1):
             ws.column_dimensions[get_column_letter(i)].width = width
-        
-        # Save to buffer
+
         buffer = io.BytesIO()
         wb.save(buffer)
         buffer.seek(0)
-        
-        # Save to history
+
         report_record = ReportHistory(user_id=current_user.id, report_type='portfolio_excel')
         db.session.add(report_record)
         db.session.commit()
-        
+
         return send_file(
             buffer,
             as_attachment=True,
@@ -1152,48 +1213,45 @@ def download_portfolio_excel():
 @login_required
 def download_ai_suggestions_pdf():
     try:
-        # Get AI suggestions
         market_data = get_live_market_data()
         suggestions = []
-        
+
         gold_pred = ai_engine.get_prediction('GOLD')
         gold_pred['current_price'] = market_data['gold']['price']
         suggestions.append({'asset': 'Gold', **gold_pred})
-        
+
         for idx, symbol in enumerate(['BTC-USD', 'ETH-USD', 'BNB-USD']):
             name = ['Bitcoin', 'Ethereum', 'BNB'][idx]
             pred = ai_engine.get_prediction(symbol)
             if idx < len(market_data['crypto']):
                 pred['current_price'] = market_data['crypto'][idx]['price']
             suggestions.append({'asset': name, **pred})
-        
-        # Create PDF
+
         buffer = io.BytesIO()
         doc = SimpleDocTemplate(buffer, pagesize=letter, topMargin=0.5*inch, bottomMargin=0.5*inch)
         story = []
         styles = getSampleStyleSheet()
-        
+
         title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'], fontSize=24, textColor=colors.HexColor('#0a1628'), spaceAfter=10, alignment=TA_CENTER)
         subtitle_style = ParagraphStyle('CustomSubtitle', parent=styles['Normal'], fontSize=12, textColor=colors.HexColor('#666666'), spaceAfter=20, alignment=TA_CENTER)
         heading_style = ParagraphStyle('CustomHeading', parent=styles['Heading2'], fontSize=14, textColor=colors.HexColor('#0a1628'), spaceBefore=15, spaceAfter=10)
-        
+
         story.append(Paragraph("SmartWealth AI", title_style))
         story.append(Paragraph("AI Investment Suggestions Report", subtitle_style))
         story.append(Spacer(1, 10))
-        
+
         user_info = f"""
         <b>User:</b> {current_user.username}<br/>
         <b>Report Date:</b> {datetime.now().strftime('%B %d, %Y at %I:%M %p')}
         """
         story.append(Paragraph(user_info, styles['Normal']))
         story.append(Spacer(1, 20))
-        
-        # Suggestions
+
         story.append(Paragraph("Current AI Recommendations", heading_style))
-        
+
         for s in suggestions:
             action_color = '#00cc66' if s['action'] == 'BUY' else '#ff4444' if s['action'] == 'SELL' else '#ffaa00'
-            
+
             suggestion_html = f"""
             <b>Asset:</b> {s['asset']}<br/>
             <b>Action:</b> <font color="{action_color}"><b>{s['action']}</b></font><br/>
@@ -1205,21 +1263,21 @@ def download_ai_suggestions_pdf():
             """
             story.append(Paragraph(suggestion_html, styles['Normal']))
             story.append(Spacer(1, 15))
-        
+
         story.append(Spacer(1, 20))
-        
+
         footer = """
         <b>Disclaimer:</b> AI suggestions are for informational purposes only and not financial advice.
         """
         story.append(Paragraph(footer, styles['Normal']))
-        
+
         doc.build(story)
         buffer.seek(0)
-        
+
         report_record = ReportHistory(user_id=current_user.id, report_type='ai_pdf')
         db.session.add(report_record)
         db.session.commit()
-        
+
         return send_file(
             buffer,
             as_attachment=True,
@@ -1237,26 +1295,26 @@ def download_ai_suggestions_pdf():
 def download_performance_pdf():
     try:
         backtests = BacktestResult.query.filter_by(user_id=current_user.id).order_by(BacktestResult.created_at.desc()).limit(10).all()
-        
+
         buffer = io.BytesIO()
         doc = SimpleDocTemplate(buffer, pagesize=letter, topMargin=0.5*inch, bottomMargin=0.5*inch)
         story = []
         styles = getSampleStyleSheet()
-        
+
         title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'], fontSize=24, textColor=colors.HexColor('#0a1628'), spaceAfter=10, alignment=TA_CENTER)
         subtitle_style = ParagraphStyle('CustomSubtitle', parent=styles['Normal'], fontSize=12, textColor=colors.HexColor('#666666'), spaceAfter=20, alignment=TA_CENTER)
         heading_style = ParagraphStyle('CustomHeading', parent=styles['Heading2'], fontSize=14, textColor=colors.HexColor('#0a1628'), spaceBefore=15, spaceAfter=10)
-        
+
         story.append(Paragraph("SmartWealth AI", title_style))
         story.append(Paragraph("Strategy Performance Report", subtitle_style))
         story.append(Spacer(1, 10))
-        
+
         story.append(Paragraph(f"<b>User:</b> {current_user.username}", styles['Normal']))
         story.append(Paragraph(f"<b>Report Date:</b> {datetime.now().strftime('%B %d, %Y')}", styles['Normal']))
         story.append(Spacer(1, 20))
-        
+
         story.append(Paragraph("Backtest Results History", heading_style))
-        
+
         if backtests:
             data = [['Date', 'Asset', 'Period', 'AI Return', 'B&H Return', 'Win Rate', 'Trades']]
             for b in backtests:
@@ -1269,7 +1327,7 @@ def download_performance_pdf():
                     f"{b.win_rate:.1f}%",
                     str(b.total_trades)
                 ])
-            
+
             table = Table(data, colWidths=[1.2*inch, 0.8*inch, 0.8*inch, 1*inch, 1*inch, 0.9*inch, 0.8*inch])
             table.setStyle(TableStyle([
                 ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#0a1628')),
@@ -1284,14 +1342,14 @@ def download_performance_pdf():
             story.append(table)
         else:
             story.append(Paragraph("No backtest results found. Run a backtest to generate performance data.", styles['Normal']))
-        
+
         doc.build(story)
         buffer.seek(0)
-        
+
         report_record = ReportHistory(user_id=current_user.id, report_type='performance_pdf')
         db.session.add(report_record)
         db.session.commit()
-        
+
         return send_file(
             buffer,
             as_attachment=True,

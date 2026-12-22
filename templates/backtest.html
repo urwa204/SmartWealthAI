@@ -141,16 +141,22 @@
                 <tbody>
                     {% for result in past_results %}
                     <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
-                        <td style="padding: 12px;">{{ result.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td style="padding: 12px;">
+                            {% if result.created_at %}
+                                {{ result.created_at.strftime('%Y-%m-%d %H:%M') }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
                         <td style="padding: 12px;"><strong>{{ result.asset }}</strong></td>
                         <td style="padding: 12px; text-align: center;">{{ result.period }} days</td>
                         <td style="padding: 12px; text-align: right; color: {% if result.total_return >= 0 %}#00ff88{% else %}#ff4444{% endif %};">
-                            <strong>{% if result.total_return >= 0 %}+{% endif %}{{ result.total_return }}%</strong>
+                            <strong>{% if result.total_return >= 0 %}+{% endif %}{{ "%.2f"|format(result.total_return) }}%</strong>
                         </td>
                         <td style="padding: 12px; text-align: right; color: rgba(255,255,255,0.7);">
-                            {% if result.buy_hold_return >= 0 %}+{% endif %}{{ result.buy_hold_return }}%
+                            {% if result.buy_hold_return >= 0 %}+{% endif %}{{ "%.2f"|format(result.buy_hold_return) }}%
                         </td>
-                        <td style="padding: 12px; text-align: right;">{{ result.win_rate }}%</td>
+                        <td style="padding: 12px; text-align: right;">{{ "%.1f"|format(result.win_rate) }}%</td>
                         <td style="padding: 12px; text-align: right;">{{ result.total_trades }}</td>
                     </tr>
                     {% endfor %}
@@ -166,10 +172,17 @@
 <script>
     let comparisonChart = null;
 
+    function num(v) {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : 0;
+    }
+
     async function runBacktest() {
         const asset = document.getElementById('assetSelect').value;
-        const period = document.getElementById('periodSelect').value;
+        const period = parseInt(document.getElementById('periodSelect').value, 10) || 30;
         const btn = document.getElementById('runBacktestBtn');
+
+        const originalHTML = btn.innerHTML;
 
         document.getElementById('backtestLoading').style.display = 'block';
         document.getElementById('backtestResults').style.display = 'none';
@@ -179,16 +192,30 @@
         try {
             const response = await fetch('/api/run-backtest', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ asset: asset, period: parseInt(period) })
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ asset: asset, period: period })
             });
 
-            const result = await response.json();
+            let result = {};
+            try {
+                result = await response.json();
+            } catch (parseErr) {
+                result = {};
+            }
 
-            if (result.status === 'success') {
+            if (!response.ok) {
+                alert('Error: ' + (result.message || ('Request failed (' + response.status + ')')));
+                return;
+            }
+
+            if (result.status === 'success' && result.data) {
                 displayResults(result.data);
             } else {
-                alert('Error: ' + result.message);
+                alert('Error: ' + (result.message || 'Unknown error'));
             }
         } catch (error) {
             console.error('Backtest error:', error);
@@ -196,7 +223,7 @@
         } finally {
             document.getElementById('backtestLoading').style.display = 'none';
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-play"></i> Run Backtest';
+            btn.innerHTML = originalHTML;
         }
     }
 
@@ -204,21 +231,30 @@
         const resultsDiv = document.getElementById('backtestResults');
         resultsDiv.style.display = 'block';
 
+        const totalReturn    = num(data.total_return);
+        const buyHoldReturn  = num(data.buy_hold_return);
+        const finalValue     = num(data.final_value);
+        const initialCapital = num(data.initial_capital);
+        const winRate        = num(data.win_rate);
+        const totalTrades    = num(data.total_trades);
+        const correctPreds   = num(data.correct_predictions);
+        const maxDrawdown    = num(data.max_drawdown);
+
         const summaryCards = document.getElementById('summaryCards');
-        const returnColor = data.total_return >= 0 ? '#00ff88' : '#ff4444';
-        const returnIcon = data.total_return >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down';
-        const comparisonColor = data.total_return >= data.buy_hold_return ? '#00ff88' : '#ff4444';
-        const comparisonText = data.total_return >= data.buy_hold_return ? 'Outperformed' : 'Underperformed';
-        const aiSign = data.total_return >= 0 ? '+' : '';
-        const bhSign = data.buy_hold_return >= 0 ? '+' : '';
+        const returnColor = totalReturn >= 0 ? '#00ff88' : '#ff4444';
+        const returnIcon = totalReturn >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down';
+        const comparisonColor = totalReturn >= buyHoldReturn ? '#00ff88' : '#ff4444';
+        const comparisonText = totalReturn >= buyHoldReturn ? 'Outperformed' : 'Underperformed';
+        const aiSign = totalReturn >= 0 ? '+' : '';
+        const bhSign = buyHoldReturn >= 0 ? '+' : '';
 
         summaryCards.innerHTML = `
             <div class="stat-card glass-card">
                 <div class="stat-icon" style="color: ${returnColor};"><i class="fas ${returnIcon}"></i></div>
                 <div class="stat-info">
                     <h3>AI Strategy Return</h3>
-                    <div class="stat-value" style="color: ${returnColor};">${aiSign}${data.total_return}%</div>
-                    <div class="stat-change">Final: $${data.final_value.toLocaleString()}</div>
+                    <div class="stat-value" style="color: ${returnColor};">${aiSign}${totalReturn}%</div>
+                    <div class="stat-change">Final: $${finalValue.toLocaleString()}</div>
                 </div>
             </div>
 
@@ -226,8 +262,8 @@
                 <div class="stat-icon"><i class="fas fa-hand-holding-usd"></i></div>
                 <div class="stat-info">
                     <h3>Buy and Hold Return</h3>
-                    <div class="stat-value">${bhSign}${data.buy_hold_return}%</div>
-                    <div class="stat-change">Starting: $${data.initial_capital.toLocaleString()}</div>
+                    <div class="stat-value">${bhSign}${buyHoldReturn}%</div>
+                    <div class="stat-change">Starting: $${initialCapital.toLocaleString()}</div>
                 </div>
             </div>
 
@@ -235,8 +271,8 @@
                 <div class="stat-icon"><i class="fas fa-bullseye"></i></div>
                 <div class="stat-info">
                     <h3>Win Rate</h3>
-                    <div class="stat-value">${data.win_rate}%</div>
-                    <div class="stat-change">${data.correct_predictions} of ${data.total_trades} trades</div>
+                    <div class="stat-value">${winRate}%</div>
+                    <div class="stat-change">${correctPreds} of ${totalTrades} trades</div>
                 </div>
             </div>
 
@@ -244,8 +280,8 @@
                 <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
                 <div class="stat-info">
                     <h3>Total Trades</h3>
-                    <div class="stat-value">${data.total_trades}</div>
-                    <div class="stat-change">Max Drawdown: ${data.max_drawdown}%</div>
+                    <div class="stat-value">${totalTrades}</div>
+                    <div class="stat-change">Max Drawdown: ${maxDrawdown}%</div>
                 </div>
             </div>
 
@@ -254,7 +290,7 @@
                 <div class="stat-info">
                     <h3>AI vs Buy and Hold</h3>
                     <div class="stat-value" style="color: ${comparisonColor}; font-size: 20px;">${comparisonText}</div>
-                    <div class="stat-change">by ${Math.abs(data.total_return - data.buy_hold_return).toFixed(2)}%</div>
+                    <div class="stat-change">by ${Math.abs(totalReturn - buyHoldReturn).toFixed(2)}%</div>
                 </div>
             </div>
         `;
@@ -264,21 +300,21 @@
         const verdictBox = document.getElementById('verdictBox');
         let verdictIcon, verdictColor, verdictTitle, verdictMessage;
 
-        if (data.total_return > data.buy_hold_return) {
-            verdictIcon = 'fa-check-circle';
-            verdictColor = '#00ff88';
-            verdictTitle = 'AI Strategy Outperformed!';
-            verdictMessage = `The AI strategy generated ${data.total_return}% return, beating Buy and Hold strategy by ${(data.total_return - data.buy_hold_return).toFixed(2)}%. This indicates the AI predictions were effective during this period.`;
-        } else if (data.total_return === data.buy_hold_return) {
+        if (Math.abs(totalReturn - buyHoldReturn) <= 0.01) {
             verdictIcon = 'fa-equals';
             verdictColor = '#ffaa00';
             verdictTitle = 'Performance Matched Buy and Hold';
-            verdictMessage = `Both strategies generated the same return of ${data.total_return}%. In volatile markets, AI strategy may perform differently.`;
+            verdictMessage = `Both strategies generated the same return of ${totalReturn}%. In volatile markets, AI strategy may perform differently.`;
+        } else if (totalReturn > buyHoldReturn) {
+            verdictIcon = 'fa-check-circle';
+            verdictColor = '#00ff88';
+            verdictTitle = 'AI Strategy Outperformed!';
+            verdictMessage = `The AI strategy generated ${totalReturn}% return, beating Buy and Hold strategy by ${(totalReturn - buyHoldReturn).toFixed(2)}%. This indicates the AI predictions were effective during this period.`;
         } else {
             verdictIcon = 'fa-info-circle';
             verdictColor = '#ffaa00';
             verdictTitle = 'Buy and Hold Outperformed';
-            verdictMessage = `Buy and Hold generated ${data.buy_hold_return}% while AI strategy generated ${data.total_return}%. In strong trending markets, holding may outperform active trading.`;
+            verdictMessage = `Buy and Hold generated ${buyHoldReturn}% while AI strategy generated ${totalReturn}%. In strong trending markets, holding may outperform active trading.`;
         }
 
         verdictBox.innerHTML = `
@@ -299,21 +335,25 @@
                         <tr style="border-bottom: 2px solid rgba(255,255,255,0.2);">
                             <th style="padding: 12px; text-align: left;">Date</th>
                             <th style="padding: 12px; text-align: center;">Action</th>
+                            <th style="padding: 12px; text-align: right;">Quantity</th>
                             <th style="padding: 12px; text-align: right;">Price</th>
                         </tr>
                     </thead>
                     <tbody>
             `;
             data.trade_history.forEach(trade => {
-                const actionColor = trade.action === 'BUY' ? '#00ff88' : '#ff4444';
-                const actionIcon = trade.action === 'BUY' ? 'fa-arrow-up' : 'fa-arrow-down';
+                if (!trade) return;
+                const action = String(trade.action || '').toUpperCase();
+                const actionColor = action === 'BUY' ? '#00ff88' : '#ff4444';
+                const actionIcon = action === 'BUY' ? 'fa-arrow-up' : 'fa-arrow-down';
                 tableHTML += `
                     <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
-                        <td style="padding: 12px;">${trade.date}</td>
+                        <td style="padding: 12px;">${trade.date || '—'}</td>
                         <td style="padding: 12px; text-align: center; color: ${actionColor};">
-                            <i class="fas ${actionIcon}"></i> <strong>${trade.action}</strong>
+                            <i class="fas ${actionIcon}"></i> <strong>${action}</strong>
                         </td>
-                        <td style="padding: 12px; text-align: right;">$${trade.price.toLocaleString()}</td>
+                        <td style="padding: 12px; text-align: right;">${num(trade.quantity).toFixed(4)}</td>
+                        <td style="padding: 12px; text-align: right;">$${num(trade.price).toLocaleString()}</td>
                     </tr>
                 `;
             });
@@ -327,20 +367,35 @@
     }
 
     function drawComparisonChart(data) {
+        if (typeof Chart === 'undefined') {
+            console.warn('Chart.js not loaded');
+            return;
+        }
+
+        const dates = Array.isArray(data.dates) ? data.dates : [];
+        const portfolio = Array.isArray(data.portfolio_values) ? data.portfolio_values : [];
+        const buyHold = Array.isArray(data.buy_hold_values) ? data.buy_hold_values : [];
+
+        if (dates.length === 0 || portfolio.length === 0) {
+            console.warn('No chart data');
+            return;
+        }
+
         const ctx = document.getElementById('comparisonChart').getContext('2d');
         
         if (comparisonChart) {
             comparisonChart.destroy();
+            comparisonChart = null;
         }
 
         comparisonChart = new Chart(ctx, {
             type: 'line',
             data: {
-                labels: data.dates,
+                labels: dates,
                 datasets: [
                     {
                         label: 'AI Strategy',
-                        data: data.portfolio_values,
+                        data: portfolio,
                         borderColor: '#00d4ff',
                         backgroundColor: 'rgba(0, 212, 255, 0.1)',
                         borderWidth: 3,
@@ -351,7 +406,7 @@
                     },
                     {
                         label: 'Buy and Hold',
-                        data: data.buy_hold_values,
+                        data: buyHold,
                         borderColor: '#ffaa00',
                         backgroundColor: 'rgba(255, 170, 0, 0.1)',
                         borderWidth: 2,
@@ -380,7 +435,7 @@
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                return context.dataset.label + ': $' + context.raw.toLocaleString();
+                                return context.dataset.label + ': $' + Number(context.raw || 0).toLocaleString();
                             }
                         }
                     }
@@ -400,7 +455,7 @@
                         ticks: {
                             color: 'white',
                             callback: function(value) {
-                                return '$' + value.toLocaleString();
+                                return '$' + Number(value).toLocaleString();
                             }
                         },
                         grid: { color: 'rgba(255,255,255,0.1)' }

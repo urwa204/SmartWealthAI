@@ -5,81 +5,78 @@
 {% block content %}
 <nav class="navbar">
     <div class="nav-brand">
-        <i class="fas fa-chart-line"></i>
+        <i class="fas fa-chart-line" aria-hidden="true"></i>
         <span>SmartWealth<span class="highlight">AI</span></span>
     </div>
     <div class="nav-links">
-        <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-        <a href="{{ url_for('portfolio') }}"><i class="fas fa-briefcase"></i> Portfolio</a>
-        <a href="{{ url_for('historical') }}"><i class="fas fa-chart-line"></i> Historical</a>
-        <a href="{{ url_for('backtest') }}"><i class="fas fa-flask"></i> Backtest</a>
-        <a href="{{ url_for('profile') }}"><i class="fas fa-user-circle"></i> Profile</a>
-        <a href="{{ url_for('feedback') }}" class="active"><i class="fas fa-comment-dots"></i> Feedback</a>
-        <a href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i> Reports</a>
-        <a href="{{ url_for('help') }}"><i class="fas fa-question-circle"></i> Help</a>
-        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt" aria-hidden="true"></i> Dashboard</a>
+        <a href="{{ url_for('portfolio') }}"><i class="fas fa-briefcase" aria-hidden="true"></i> Portfolio</a>
+        <a href="{{ url_for('historical') }}"><i class="fas fa-chart-line" aria-hidden="true"></i> Historical</a>
+        <a href="{{ url_for('backtest') }}"><i class="fas fa-flask" aria-hidden="true"></i> Backtest</a>
+        <a href="{{ url_for('profile') }}"><i class="fas fa-user-circle" aria-hidden="true"></i> Profile</a>
+        <a href="{{ url_for('feedback') }}" class="active" aria-current="page"><i class="fas fa-comment-dots" aria-hidden="true"></i> Feedback</a>
+        <a href="{{ url_for('reports') }}"><i class="fas fa-file-alt" aria-hidden="true"></i> Reports</a>
+        <a href="{{ url_for('help') }}"><i class="fas fa-question-circle" aria-hidden="true"></i> Help</a>
+        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Logout</a>
     </div>
     <div class="user-greeting">
-        <i class="fas fa-user-circle"></i>
+        <i class="fas fa-user-circle" aria-hidden="true"></i>
         <span>{{ username }}</span>
     </div>
 </nav>
 
 <main class="dashboard-main">
     <div class="dashboard-header">
-        <h1><i class="fas fa-comment-dots"></i> Feedback & Suggestions</h1>
+        <h1><i class="fas fa-comment-dots" aria-hidden="true"></i> Feedback &amp; Suggestions</h1>
         <p>Your feedback helps us improve SmartWealth AI</p>
     </div>
 
     <!-- Info Banner -->
-    <div class="glass-card" style="padding: 20px; margin-bottom: 30px; background: rgba(0, 212, 255, 0.08); border-left: 4px solid #00d4ff;">
-        <div style="display: flex; align-items: center; gap: 15px;">
-            <i class="fas fa-lightbulb" style="font-size: 28px; color: #00d4ff;"></i>
+    <div class="glass-card feedback-banner">
+        <div class="feedback-banner-inner">
+            <i class="fas fa-lightbulb feedback-banner-icon" aria-hidden="true"></i>
             <div>
-                <h3 style="margin: 0 0 5px 0; color: #00d4ff;">We Value Your Opinion</h3>
-                <p style="margin: 0; color: rgba(255,255,255,0.8); font-size: 14px;">
-                    Report bugs, suggest new features, or share your experience. Every feedback helps us build a better platform.
-                </p>
+                <h3>We Value Your Opinion</h3>
+                <p>Report bugs, suggest new features, or share your experience. Every feedback helps us build a better platform.</p>
             </div>
         </div>
     </div>
 
     <!-- Two Column Layout -->
-    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; margin-bottom: 30px;">
-        
+    <div class="feedback-grid">
+
         <!-- Feedback Form -->
-        <div class="glass-card" style="padding: 30px;">
-            <h2 style="margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
-                <i class="fas fa-pen-fancy" style="color: #00d4ff;"></i> 
+        <div class="glass-card feedback-form-card">
+            <h2 class="feedback-section-title">
+                <i class="fas fa-pen-fancy accent-icon" aria-hidden="true"></i>
                 Submit New Feedback
             </h2>
-            
-            <form id="feedbackForm" onsubmit="submitFeedback(event)">
-                
+
+            <form id="feedbackForm" novalidate>
                 <!-- Category Selection -->
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 10px; font-weight: 600; color: rgba(255,255,255,0.9);">
-                        <i class="fas fa-tag"></i> Category <span style="color: #ff4444;">*</span>
+                <div class="form-group">
+                    <label class="form-label" id="categoryLabel">
+                        <i class="fas fa-tag" aria-hidden="true"></i> Category <span class="required">*</span>
                     </label>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;">
-                        <button type="button" class="category-btn" data-category="bug" onclick="selectCategory('bug', this)">
-                            <i class="fas fa-bug"></i>
+                    <div class="category-grid" role="group" aria-labelledby="categoryLabel">
+                        <button type="button" class="category-btn" data-category="bug" aria-pressed="false">
+                            <i class="fas fa-bug" aria-hidden="true"></i>
                             <span>Bug Report</span>
                         </button>
-                        <button type="button" class="category-btn" data-category="suggestion" onclick="selectCategory('suggestion', this)">
-                            <i class="fas fa-lightbulb"></i>
+                        <button type="button" class="category-btn" data-category="suggestion" aria-pressed="false">
+                            <i class="fas fa-lightbulb" aria-hidden="true"></i>
                             <span>Suggestion</span>
                         </button>
-                        <button type="button" class="category-btn" data-category="feature" onclick="selectCategory('feature', this)">
-                            <i class="fas fa-rocket"></i>
+                        <button type="button" class="category-btn" data-category="feature" aria-pressed="false">
+                            <i class="fas fa-rocket" aria-hidden="true"></i>
                             <span>New Feature</span>
                         </button>
-                        <button type="button" class="category-btn" data-category="compliment" onclick="selectCategory('compliment', this)">
-                            <i class="fas fa-heart"></i>
+                        <button type="button" class="category-btn" data-category="compliment" aria-pressed="false">
+                            <i class="fas fa-heart" aria-hidden="true"></i>
                             <span>Compliment</span>
                         </button>
-                        <button type="button" class="category-btn" data-category="other" onclick="selectCategory('other', this)">
-                            <i class="fas fa-comment"></i>
+                        <button type="button" class="category-btn" data-category="other" aria-pressed="false">
+                            <i class="fas fa-comment" aria-hidden="true"></i>
                             <span>Other</span>
                         </button>
                     </div>
@@ -87,48 +84,48 @@
                 </div>
 
                 <!-- Rating (Optional) -->
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 10px; font-weight: 600; color: rgba(255,255,255,0.9);">
-                        <i class="fas fa-star"></i> Rate Your Experience (Optional)
+                <div class="form-group">
+                    <label class="form-label" id="ratingLabel">
+                        <i class="fas fa-star" aria-hidden="true"></i> Rate Your Experience (Optional)
                     </label>
-                    <div class="rating-container" id="ratingContainer">
-                        <i class="far fa-star rating-star" data-rating="1" onclick="setRating(1)"></i>
-                        <i class="far fa-star rating-star" data-rating="2" onclick="setRating(2)"></i>
-                        <i class="far fa-star rating-star" data-rating="3" onclick="setRating(3)"></i>
-                        <i class="far fa-star rating-star" data-rating="4" onclick="setRating(4)"></i>
-                        <i class="far fa-star rating-star" data-rating="5" onclick="setRating(5)"></i>
+                    <div class="rating-container" id="ratingContainer" role="radiogroup" aria-labelledby="ratingLabel">
+                        <button type="button" class="rating-star" data-rating="1" role="radio" aria-checked="false" aria-label="1 star"><i class="far fa-star" aria-hidden="true"></i></button>
+                        <button type="button" class="rating-star" data-rating="2" role="radio" aria-checked="false" aria-label="2 stars"><i class="far fa-star" aria-hidden="true"></i></button>
+                        <button type="button" class="rating-star" data-rating="3" role="radio" aria-checked="false" aria-label="3 stars"><i class="far fa-star" aria-hidden="true"></i></button>
+                        <button type="button" class="rating-star" data-rating="4" role="radio" aria-checked="false" aria-label="4 stars"><i class="far fa-star" aria-hidden="true"></i></button>
+                        <button type="button" class="rating-star" data-rating="5" role="radio" aria-checked="false" aria-label="5 stars"><i class="far fa-star" aria-hidden="true"></i></button>
                     </div>
                     <input type="hidden" id="selectedRating" name="rating" value="">
                 </div>
 
                 <!-- Subject -->
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 10px; font-weight: 600; color: rgba(255,255,255,0.9);">
-                        <i class="fas fa-heading"></i> Subject <span style="color: #ff4444;">*</span>
+                <div class="form-group">
+                    <label class="form-label" for="subject">
+                        <i class="fas fa-heading" aria-hidden="true"></i> Subject <span class="required">*</span>
                     </label>
-                    <input type="text" id="subject" name="subject" 
-                           placeholder="Brief summary of your feedback (max 200 characters)" 
+                    <input type="text" id="subject" name="subject"
+                           placeholder="Brief summary of your feedback (max 200 characters)"
                            maxlength="200" required
-                           style="width: 100%; padding: 12px 15px; background: rgba(15, 22, 45, 0.8); border: 1px solid rgba(0, 212, 255, 0.25); border-radius: 10px; color: white; font-size: 14px; font-family: 'Inter', sans-serif;">
+                           class="form-input">
                 </div>
 
                 <!-- Message -->
-                <div style="margin-bottom: 25px;">
-                    <label style="display: block; margin-bottom: 10px; font-weight: 600; color: rgba(255,255,255,0.9);">
-                        <i class="fas fa-align-left"></i> Detailed Message <span style="color: #ff4444;">*</span>
+                <div class="form-group">
+                    <label class="form-label" for="message">
+                        <i class="fas fa-align-left" aria-hidden="true"></i> Detailed Message <span class="required">*</span>
                     </label>
-                    <textarea id="message" name="message" 
-                              placeholder="Please describe your feedback in detail... (max 2000 characters)" 
+                    <textarea id="message" name="message"
+                              placeholder="Please describe your feedback in detail... (max 2000 characters)"
                               maxlength="2000" required rows="6"
-                              style="width: 100%; padding: 12px 15px; background: rgba(15, 22, 45, 0.8); border: 1px solid rgba(0, 212, 255, 0.25); border-radius: 10px; color: white; font-size: 14px; font-family: 'Inter', sans-serif; resize: vertical;"></textarea>
-                    <div style="text-align: right; font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 5px;">
+                              class="form-input form-textarea"></textarea>
+                    <div class="char-count">
                         <span id="charCount">0</span> / 2000
                     </div>
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit" id="submitBtn" class="btn-primary" style="width: 100%; padding: 15px; font-size: 16px;">
-                    <i class="fas fa-paper-plane"></i> Submit Feedback
+                <button type="submit" id="submitBtn" class="btn-primary submit-btn">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i> Submit Feedback
                 </button>
             </form>
         </div>
@@ -136,45 +133,45 @@
         <!-- Info Sidebar -->
         <div>
             <!-- Why Feedback Matters -->
-            <div class="glass-card" style="padding: 25px; margin-bottom: 20px;">
-                <h3 style="margin-bottom: 15px; color: #00d4ff;">
-                    <i class="fas fa-info-circle"></i> Why Your Feedback Matters
+            <div class="glass-card sidebar-card">
+                <h3 class="sidebar-title">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i> Why Your Feedback Matters
                 </h3>
-                <div style="display: flex; flex-direction: column; gap: 12px;">
-                    <div style="display: flex; gap: 12px; align-items: flex-start;">
-                        <i class="fas fa-check-circle" style="color: #00ff88; margin-top: 3px;"></i>
-                        <span style="font-size: 13px; color: rgba(255,255,255,0.8);">Help us identify and fix bugs faster</span>
+                <div class="benefit-list">
+                    <div class="benefit-item">
+                        <i class="fas fa-check-circle benefit-check" aria-hidden="true"></i>
+                        <span>Help us identify and fix bugs faster</span>
                     </div>
-                    <div style="display: flex; gap: 12px; align-items: flex-start;">
-                        <i class="fas fa-check-circle" style="color: #00ff88; margin-top: 3px;"></i>
-                        <span style="font-size: 13px; color: rgba(255,255,255,0.8);">Shape future features and improvements</span>
+                    <div class="benefit-item">
+                        <i class="fas fa-check-circle benefit-check" aria-hidden="true"></i>
+                        <span>Shape future features and improvements</span>
                     </div>
-                    <div style="display: flex; gap: 12px; align-items: flex-start;">
-                        <i class="fas fa-check-circle" style="color: #00ff88; margin-top: 3px;"></i>
-                        <span style="font-size: 13px; color: rgba(255,255,255,0.8);">Improve AI prediction accuracy</span>
+                    <div class="benefit-item">
+                        <i class="fas fa-check-circle benefit-check" aria-hidden="true"></i>
+                        <span>Improve AI prediction accuracy</span>
                     </div>
-                    <div style="display: flex; gap: 12px; align-items: flex-start;">
-                        <i class="fas fa-check-circle" style="color: #00ff88; margin-top: 3px;"></i>
-                        <span style="font-size: 13px; color: rgba(255,255,255,0.8);">Enhance user experience for everyone</span>
+                    <div class="benefit-item">
+                        <i class="fas fa-check-circle benefit-check" aria-hidden="true"></i>
+                        <span>Enhance user experience for everyone</span>
                     </div>
                 </div>
             </div>
 
             <!-- Stats -->
-            <div class="glass-card" style="padding: 25px;">
-                <h3 style="margin-bottom: 15px; color: #00d4ff;">
-                    <i class="fas fa-chart-bar"></i> Your Contributions
+            <div class="glass-card sidebar-card">
+                <h3 class="sidebar-title">
+                    <i class="fas fa-chart-bar" aria-hidden="true"></i> Your Contributions
                 </h3>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                    <div style="text-align: center; padding: 15px; background: rgba(0, 212, 255, 0.08); border-radius: 12px; border: 1px solid rgba(0, 212, 255, 0.15);">
-                        <div style="font-size: 28px; font-weight: 700; color: #00d4ff;">{{ past_feedback|length }}</div>
-                        <div style="font-size: 11px; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 5px;">Total Feedback</div>
+                {% set total_feedback = past_feedback|length %}
+                {% set resolved_feedback = past_feedback|selectattr('status', 'defined')|selectattr('status', 'equalto', 'resolved')|list|length %}
+                <div class="stats-grid">
+                    <div class="stat-box stat-cyan">
+                        <div class="stat-number">{{ total_feedback }}</div>
+                        <div class="stat-label">Total Feedback</div>
                     </div>
-                    <div style="text-align: center; padding: 15px; background: rgba(0, 255, 136, 0.08); border-radius: 12px; border: 1px solid rgba(0, 255, 136, 0.15);">
-                        <div style="font-size: 28px; font-weight: 700; color: #00ff88;">
-                            {{ past_feedback|selectattr('status', 'equalto', 'resolved')|list|length }}
-                        </div>
-                        <div style="font-size: 11px; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 5px;">Resolved</div>
+                    <div class="stat-box stat-green">
+                        <div class="stat-number">{{ resolved_feedback }}</div>
+                        <div class="stat-label">Resolved</div>
                     </div>
                 </div>
             </div>
@@ -182,84 +179,174 @@
     </div>
 
     <!-- Past Feedback Section -->
-    <div class="glass-card" style="padding: 30px;">
-        <h2 style="margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
-            <i class="fas fa-history" style="color: #00d4ff;"></i> 
+    <div class="glass-card feedback-history-card">
+        <h2 class="feedback-section-title">
+            <i class="fas fa-history accent-icon" aria-hidden="true"></i>
             Your Past Feedback
         </h2>
-        
+
         {% if past_feedback %}
         <div id="feedbackHistory">
             {% for feedback in past_feedback %}
-            <div class="feedback-item" style="padding: 20px; margin-bottom: 15px; background: rgba(15, 22, 45, 0.6); border-radius: 12px; border-left: 4px solid 
-                {% if feedback.category == 'bug' %}#ff4444
-                {% elif feedback.category == 'suggestion' %}#ffaa00
-                {% elif feedback.category == 'feature' %}#00d4ff
-                {% elif feedback.category == 'compliment' %}#00ff88
-                {% else %}#8899bb{% endif %};">
-                
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <span style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
-                            {% if feedback.category == 'bug' %}background: rgba(255, 68, 68, 0.2); color: #ff4444;
-                            {% elif feedback.category == 'suggestion' %}background: rgba(255, 170, 0, 0.2); color: #ffaa00;
-                            {% elif feedback.category == 'feature' %}background: rgba(0, 212, 255, 0.2); color: #00d4ff;
-                            {% elif feedback.category == 'compliment' %}background: rgba(0, 255, 136, 0.2); color: #00ff88;
-                            {% else %}background: rgba(136, 153, 187, 0.2); color: #8899bb;{% endif %}">
-                            <i class="fas fa-{% if feedback.category == 'bug' %}bug{% elif feedback.category == 'suggestion' %}lightbulb{% elif feedback.category == 'feature' %}rocket{% elif feedback.category == 'compliment' %}heart{% else %}comment{% endif %}"></i>
-                            {{ feedback.category }}
+            {% set cat = feedback.category|default('other')|lower %}
+            <article class="feedback-item feedback-item-{{ cat }}">
+                <div class="feedback-item-header">
+                    <div class="feedback-item-meta">
+                        <span class="category-badge category-badge-{{ cat }}">
+                            <i class="fas fa-{% if cat == 'bug' %}bug{% elif cat == 'suggestion' %}lightbulb{% elif cat == 'feature' %}rocket{% elif cat == 'compliment' %}heart{% else %}comment{% endif %}" aria-hidden="true"></i>
+                            {{ cat }}
                         </span>
-                        
+
                         {% if feedback.rating %}
-                        <span style="font-size: 12px; color: #ffd700;">
-                            {% for i in range(feedback.rating) %}
-                            <i class="fas fa-star"></i>
+                        <span class="feedback-rating" aria-label="{{ feedback.rating }} out of 5 stars">
+                            {% for i in range(feedback.rating|int) %}
+                            <i class="fas fa-star" aria-hidden="true"></i>
                             {% endfor %}
-                            {% for i in range(5 - feedback.rating) %}
-                            <i class="far fa-star" style="color: rgba(255,215,0,0.3);"></i>
+                            {% for i in range(5 - feedback.rating|int) %}
+                            <i class="far fa-star star-empty" aria-hidden="true"></i>
                             {% endfor %}
                         </span>
                         {% endif %}
                     </div>
-                    
-                    <span style="font-size: 11px; color: rgba(255,255,255,0.5);">
-                        <i class="fas fa-clock"></i> {{ feedback.submitted_at.strftime('%b %d, %Y at %I:%M %p') }}
+
+                    <span class="feedback-timestamp">
+                        <i class="fas fa-clock" aria-hidden="true"></i>
+                        {% if feedback.submitted_at is defined and feedback.submitted_at %}
+                            {{ feedback.submitted_at.strftime('%b %d, %Y at %I:%M %p') }}
+                        {% else %}
+                            —
+                        {% endif %}
                     </span>
                 </div>
-                
-                <h4 style="margin-bottom: 8px; color: #ffffff; font-size: 15px;">{{ feedback.subject }}</h4>
-                <p style="color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.5; margin-bottom: 10px;">{{ feedback.message }}</p>
-                
-                <div style="display: flex; align-items: center; gap: 8px;">
+
+                <h4 class="feedback-subject">{{ feedback.subject|e }}</h4>
+                <p class="feedback-message">{{ feedback.message|e }}</p>
+
+                <div class="feedback-status">
                     {% if feedback.status == 'resolved' %}
-                    <span style="font-size: 11px; color: #00ff88;">
-                        <i class="fas fa-check-circle"></i> Resolved
+                    <span class="status status-resolved">
+                        <i class="fas fa-check-circle" aria-hidden="true"></i> Resolved
                     </span>
                     {% elif feedback.status == 'reviewed' %}
-                    <span style="font-size: 11px; color: #00d4ff;">
-                        <i class="fas fa-eye"></i> Reviewed
+                    <span class="status status-reviewed">
+                        <i class="fas fa-eye" aria-hidden="true"></i> Reviewed
                     </span>
                     {% else %}
-                    <span style="font-size: 11px; color: #ffaa00;">
-                        <i class="fas fa-hourglass-half"></i> Pending Review
+                    <span class="status status-pending">
+                        <i class="fas fa-hourglass-half" aria-hidden="true"></i> Pending Review
                     </span>
                     {% endif %}
                 </div>
-            </div>
+            </article>
             {% endfor %}
         </div>
         {% else %}
-        <div style="text-align: center; padding: 60px 20px; color: rgba(255,255,255,0.5);">
-            <i class="fas fa-inbox" style="font-size: 60px; margin-bottom: 20px; opacity: 0.3;"></i>
-            <h3 style="margin-bottom: 10px; color: rgba(255,255,255,0.7);">No Feedback Yet</h3>
-            <p style="font-size: 14px;">Your submitted feedback will appear here</p>
+        <div class="empty-state">
+            <i class="fas fa-inbox" aria-hidden="true"></i>
+            <h3>No Feedback Yet</h3>
+            <p>Your submitted feedback will appear here</p>
         </div>
         {% endif %}
     </div>
 </main>
 
 <style>
-    /* Category Buttons */
+    /* ---------- Banner ---------- */
+    .feedback-banner {
+        padding: 20px;
+        margin-bottom: 30px;
+        background: rgba(0, 212, 255, 0.08);
+        border-left: 4px solid #00d4ff;
+    }
+    .feedback-banner-inner {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    .feedback-banner-icon {
+        font-size: 28px;
+        color: #00d4ff;
+        flex-shrink: 0;
+    }
+    .feedback-banner h3 {
+        margin: 0 0 5px 0;
+        color: #00d4ff;
+    }
+    .feedback-banner p {
+        margin: 0;
+        color: rgba(255,255,255,0.8);
+        font-size: 14px;
+    }
+
+    /* ---------- Layout ---------- */
+    .feedback-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+    @media (max-width: 900px) {
+        .feedback-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    .feedback-form-card { padding: 30px; }
+    .feedback-history-card { padding: 30px; }
+    .sidebar-card { padding: 25px; margin-bottom: 20px; }
+
+    .feedback-section-title {
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .accent-icon { color: #00d4ff; }
+
+    /* ---------- Form ---------- */
+    .form-group { margin-bottom: 20px; }
+    .form-label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 600;
+        color: rgba(255,255,255,0.9);
+    }
+    .required { color: #ff4444; }
+
+    .form-input {
+        width: 100%;
+        padding: 12px 15px;
+        background: rgba(15, 22, 45, 0.8);
+        border: 1px solid rgba(0, 212, 255, 0.25);
+        border-radius: 10px;
+        color: #fff;
+        font-size: 14px;
+        font-family: 'Inter', sans-serif;
+        box-sizing: border-box;
+    }
+    .form-textarea {
+        resize: vertical;
+        min-height: 120px;
+    }
+    .form-input:focus {
+        outline: none;
+        border-color: #00d4ff;
+        box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+    }
+    .form-input::placeholder { color: rgba(255,255,255,0.4); }
+
+    .char-count {
+        text-align: right;
+        font-size: 12px;
+        color: rgba(255,255,255,0.5);
+        margin-top: 5px;
+    }
+
+    /* ---------- Category Buttons ---------- */
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 10px;
+    }
     .category-btn {
         padding: 12px 10px;
         background: rgba(15, 22, 45, 0.8);
@@ -276,131 +363,397 @@
         gap: 6px;
         font-family: 'Inter', sans-serif;
     }
-    
-    .category-btn i {
-        font-size: 18px;
-    }
-    
+    .category-btn i { font-size: 18px; }
     .category-btn:hover {
         border-color: rgba(0, 212, 255, 0.5);
         background: rgba(0, 212, 255, 0.1);
         color: #00d4ff;
         transform: translateY(-2px);
     }
-    
+    .category-btn:focus-visible {
+        outline: 2px solid #00d4ff;
+        outline-offset: 2px;
+    }
     .category-btn.selected {
         background: linear-gradient(135deg, rgba(0, 212, 255, 0.25), rgba(0, 153, 255, 0.15));
         border-color: #00d4ff;
         color: #00d4ff;
         box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
     }
-    
-    /* Rating Stars */
+
+    /* ---------- Rating Stars ---------- */
     .rating-container {
         display: flex;
         gap: 8px;
     }
-    
     .rating-star {
+        background: transparent;
+        border: none;
+        padding: 2px;
+        cursor: pointer;
         font-size: 30px;
         color: rgba(255, 215, 0, 0.3);
-        cursor: pointer;
         transition: all 0.2s ease;
+        line-height: 1;
     }
-    
+    .rating-star i { color: inherit; }
     .rating-star:hover,
     .rating-star.active {
         color: #ffd700;
         transform: scale(1.15);
         text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
     }
-    
-    /* Responsive */
-    @media (max-width: 900px) {
-        main > div[style*="grid-template-columns: 1.2fr 1fr"] {
-            grid-template-columns: 1fr !important;
-        }
+    .rating-star:focus-visible {
+        outline: 2px solid #00d4ff;
+        outline-offset: 2px;
+        border-radius: 4px;
     }
-    
-    /* Input focus */
-    #subject:focus,
-    #message:focus {
-        outline: none;
-        border-color: #00d4ff;
-        box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+
+    /* ---------- Submit ---------- */
+    .submit-btn {
+        width: 100%;
+        padding: 15px;
+        font-size: 16px;
+    }
+    .submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    /* ---------- Sidebar ---------- */
+    .sidebar-title {
+        margin-bottom: 15px;
+        color: #00d4ff;
+    }
+    .benefit-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .benefit-item {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        font-size: 13px;
+        color: rgba(255,255,255,0.8);
+    }
+    .benefit-check {
+        color: #00ff88;
+        margin-top: 3px;
+        flex-shrink: 0;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+    .stat-box {
+        text-align: center;
+        padding: 15px;
+        border-radius: 12px;
+    }
+    .stat-cyan {
+        background: rgba(0, 212, 255, 0.08);
+        border: 1px solid rgba(0, 212, 255, 0.15);
+    }
+    .stat-cyan .stat-number { color: #00d4ff; }
+    .stat-green {
+        background: rgba(0, 255, 136, 0.08);
+        border: 1px solid rgba(0, 255, 136, 0.15);
+    }
+    .stat-green .stat-number { color: #00ff88; }
+    .stat-number {
+        font-size: 28px;
+        font-weight: 700;
+    }
+    .stat-label {
+        font-size: 11px;
+        color: rgba(255,255,255,0.6);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 5px;
+    }
+
+    /* ---------- Past Feedback ---------- */
+    .feedback-item {
+        padding: 20px;
+        margin-bottom: 15px;
+        background: rgba(15, 22, 45, 0.6);
+        border-radius: 12px;
+        border-left: 4px solid #8899bb;
+    }
+    .feedback-item-bug        { border-left-color: #ff4444; }
+    .feedback-item-suggestion { border-left-color: #ffaa00; }
+    .feedback-item-feature    { border-left-color: #00d4ff; }
+    .feedback-item-compliment { border-left-color: #00ff88; }
+    .feedback-item-other      { border-left-color: #8899bb; }
+
+    .feedback-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .feedback-item-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .category-badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .category-badge-bug        { background: rgba(255, 68, 68, 0.2);  color: #ff4444; }
+    .category-badge-suggestion { background: rgba(255, 170, 0, 0.2);  color: #ffaa00; }
+    .category-badge-feature    { background: rgba(0, 212, 255, 0.2);  color: #00d4ff; }
+    .category-badge-compliment { background: rgba(0, 255, 136, 0.2);  color: #00ff88; }
+    .category-badge-other      { background: rgba(136, 153, 187, 0.2); color: #8899bb; }
+
+    .feedback-rating {
+        font-size: 12px;
+        color: #ffd700;
+        display: inline-flex;
+        gap: 2px;
+    }
+    .star-empty { color: rgba(255, 215, 0, 0.3); }
+
+    .feedback-timestamp {
+        font-size: 11px;
+        color: rgba(255,255,255,0.5);
+        white-space: nowrap;
+    }
+
+    .feedback-subject {
+        margin-bottom: 8px;
+        color: #fff;
+        font-size: 15px;
+    }
+    .feedback-message {
+        color: rgba(255,255,255,0.7);
+        font-size: 13px;
+        line-height: 1.5;
+        margin-bottom: 10px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+
+    .status {
+        font-size: 11px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .status-resolved { color: #00ff88; }
+    .status-reviewed { color: #00d4ff; }
+    .status-pending  { color: #ffaa00; }
+
+    /* ---------- Empty State ---------- */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: rgba(255,255,255,0.5);
+    }
+    .empty-state i {
+        font-size: 60px;
+        margin-bottom: 20px;
+        opacity: 0.3;
+    }
+    .empty-state h3 {
+        margin-bottom: 10px;
+        color: rgba(255,255,255,0.7);
+    }
+    .empty-state p { font-size: 14px; }
+
+    /* ---------- Notification ---------- */
+    @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to   { transform: translateX(0);    opacity: 1; }
     }
 </style>
 
 <script>
+(function () {
+    'use strict';
+
     let selectedCategory = '';
     let selectedRating = 0;
-    
-    // Select category
+
+    const form            = document.getElementById('feedbackForm');
+    const submitBtn       = document.getElementById('submitBtn');
+    const categoryInput   = document.getElementById('selectedCategory');
+    const ratingInput     = document.getElementById('selectedRating');
+    const subjectInput    = document.getElementById('subject');
+    const messageInput    = document.getElementById('message');
+    const charCountEl     = document.getElementById('charCount');
+    const categoryButtons = document.querySelectorAll('.category-btn');
+    const ratingButtons   = document.querySelectorAll('.rating-star');
+
+    /* ---------- Category selection ---------- */
     function selectCategory(category, element) {
         selectedCategory = category;
-        document.getElementById('selectedCategory').value = category;
-        
-        document.querySelectorAll('.category-btn').forEach(btn => {
+        categoryInput.value = category;
+
+        categoryButtons.forEach(function (btn) {
             btn.classList.remove('selected');
+            btn.setAttribute('aria-pressed', 'false');
         });
         element.classList.add('selected');
+        element.setAttribute('aria-pressed', 'true');
     }
-    
-    // Set rating
+
+    categoryButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            selectCategory(btn.dataset.category, btn);
+        });
+    });
+
+    /* ---------- Rating selection ---------- */
     function setRating(rating) {
         selectedRating = rating;
-        document.getElementById('selectedRating').value = rating;
-        
-        document.querySelectorAll('.rating-star').forEach((star, index) => {
+        ratingInput.value = rating;
+
+        ratingButtons.forEach(function (btn, index) {
+            const icon = btn.querySelector('i');
             if (index < rating) {
-                star.classList.remove('far');
-                star.classList.add('fas', 'active');
+                btn.classList.add('active');
+                btn.setAttribute('aria-checked', 'true');
+                icon.classList.remove('far');
+                icon.classList.add('fas');
             } else {
-                star.classList.remove('fas', 'active');
-                star.classList.add('far');
+                btn.classList.remove('active');
+                btn.setAttribute('aria-checked', 'false');
+                icon.classList.remove('fas');
+                icon.classList.add('far');
             }
         });
     }
-    
-    // Character count for message
-    document.getElementById('message').addEventListener('input', function() {
-        document.getElementById('charCount').textContent = this.value.length;
+
+    ratingButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            setRating(parseInt(btn.dataset.rating, 10));
+        });
     });
-    
-    // Submit feedback
-    async function submitFeedback(event) {
+
+    /* ---------- Character counter ---------- */
+    function updateCharCount() {
+        charCountEl.textContent = messageInput.value.length;
+    }
+    messageInput.addEventListener('input', updateCharCount);
+    updateCharCount(); // initialize on load (handles browser-restored values)
+
+    /* ---------- Notification ---------- */
+    function showNotification(message, type) {
+        const existing = document.querySelector('.feedback-notification');
+        if (existing) existing.remove();
+
+        const notification = document.createElement('div');
+        notification.className = 'feedback-notification';
+        notification.setAttribute('role', 'status');
+        notification.setAttribute('aria-live', 'polite');
+        notification.style.cssText = [
+            'position: fixed',
+            'top: 20px',
+            'right: 20px',
+            'padding: 15px 25px',
+            'background: ' + (type === 'success'
+                ? 'linear-gradient(135deg, #00ff88, #00cc66)'
+                : 'linear-gradient(135deg, #ff4444, #cc0000)'),
+            'color: ' + (type === 'success' ? '#000' : '#fff'),
+            'border-radius: 10px',
+            'z-index: 10000',
+            'font-weight: 600',
+            'box-shadow: 0 10px 30px rgba(0,0,0,0.4)',
+            'animation: slideIn 0.3s ease',
+            'max-width: 380px',
+            'word-wrap: break-word'
+        ].join(';');
+
+        const icon = document.createElement('i');
+        icon.className = 'fas ' + (type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle');
+        icon.setAttribute('aria-hidden', 'true');
+
+        notification.appendChild(icon);
+        notification.appendChild(document.createTextNode(' ' + message));
+        document.body.appendChild(notification);
+
+        setTimeout(function () {
+            notification.style.opacity = '0';
+            notification.style.transform = 'translateX(100%)';
+            notification.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            setTimeout(function () { notification.remove(); }, 300);
+        }, 4000);
+    }
+
+    /* ---------- Reset form ---------- */
+    function resetForm() {
+        form.reset();
+        categoryButtons.forEach(function (btn) {
+            btn.classList.remove('selected');
+            btn.setAttribute('aria-pressed', 'false');
+        });
+        ratingButtons.forEach(function (btn) {
+            btn.classList.remove('active');
+            btn.setAttribute('aria-checked', 'false');
+            const icon = btn.querySelector('i');
+            icon.classList.remove('fas');
+            icon.classList.add('far');
+        });
+        categoryInput.value = '';
+        ratingInput.value = '';
+        selectedCategory = '';
+        selectedRating = 0;
+        updateCharCount();
+    }
+
+    /* ---------- Submit ---------- */
+    form.addEventListener('submit', async function (event) {
         event.preventDefault();
-        
-        const submitBtn = document.getElementById('submitBtn');
+
         const originalHTML = submitBtn.innerHTML;
-        
+
         // Validation
         if (!selectedCategory) {
             showNotification('Please select a category', 'error');
             return;
         }
-        
-        const subject = document.getElementById('subject').value.trim();
-        const message = document.getElementById('message').value.trim();
-        
+        const subject = subjectInput.value.trim();
+        const message = messageInput.value.trim();
+
         if (!subject) {
             showNotification('Please enter a subject', 'error');
+            subjectInput.focus();
             return;
         }
-        
         if (!message) {
             showNotification('Please enter your message', 'error');
+            messageInput.focus();
             return;
         }
-        
+
         // Disable button
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
-        
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Submitting...';
+
         try {
             const response = await fetch('/api/submit-feedback', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                credentials: 'same-origin',
                 body: JSON.stringify({
                     category: selectedCategory,
                     rating: selectedRating || null,
@@ -408,65 +761,34 @@
                     message: message
                 })
             });
-            
-            const result = await response.json();
-            
+
+            let result;
+            try {
+                result = await response.json();
+            } catch (parseErr) {
+                throw new Error('Invalid server response');
+            }
+
+            if (!response.ok) {
+                throw new Error(result.message || ('Request failed (' + response.status + ')'));
+            }
+
             if (result.status === 'success') {
                 showNotification('✨ Thank you! Your feedback has been submitted.', 'success');
-                
-                // Reset form
-                document.getElementById('feedbackForm').reset();
-                document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('selected'));
-                document.querySelectorAll('.rating-star').forEach(star => {
-                    star.classList.remove('fas', 'active');
-                    star.classList.add('far');
-                });
-                document.getElementById('charCount').textContent = '0';
-                selectedCategory = '';
-                selectedRating = 0;
-                
-                // Reload after 2 seconds to show new feedback
-                setTimeout(() => location.reload(), 2000);
+                resetForm();
+                // Reload after 3.5s so user can read the toast
+                setTimeout(function () { location.reload(); }, 3500);
             } else {
-                showNotification('Error: ' + result.message, 'error');
+                showNotification('Error: ' + (result.message || 'Unknown error'), 'error');
             }
         } catch (error) {
             console.error('Error submitting feedback:', error);
-            showNotification('Failed to submit feedback. Please try again.', 'error');
+            showNotification(error.message || 'Failed to submit feedback. Please try again.', 'error');
         } finally {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalHTML;
         }
-    }
-    
-    // Show notification
-    function showNotification(message, type) {
-        const existing = document.querySelector('.feedback-notification');
-        if (existing) existing.remove();
-        
-        const notification = document.createElement('div');
-        notification.className = 'feedback-notification';
-        notification.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 15px 25px;
-            background: ${type === 'success' ? 'linear-gradient(135deg, #00ff88, #00cc66)' : 'linear-gradient(135deg, #ff4444, #cc0000)'};
-            color: ${type === 'success' ? '#000' : '#fff'};
-            border-radius: 10px;
-            z-index: 10000;
-            font-weight: 600;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-            animation: slideIn 0.3s ease;
-        `;
-        notification.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${message}`;
-        document.body.appendChild(notification);
-        
-        setTimeout(() => {
-            notification.style.opacity = '0';
-            notification.style.transform = 'translateX(100%)';
-            setTimeout(() => notification.remove(), 300);
-        }, 4000);
-    }
+    });
+})();
 </script>
 {% endblock %}
